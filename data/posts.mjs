@@ -1,0 +1,47 @@
+// Blog posts. A post appears on the first build on or after its date.
+// Blocks: ['h', heading], ['p', text], ['ul', [items]].
+export const POSTS = [
+  { date: '2027-01-05', slug: 'lewisville-move-out-cleaning-checklist', city: 'lewisville', page: 'move-out-cleaning', title: 'Lewisville Move-Out Cleaning Checklist: Getting Your Deposit Back',
+    desc: 'A room-by-room move-out checklist for Lewisville renters, what Texas law says about deposits, and what to photograph before you hand over the keys.',
+    blocks: [
+      ['p', 'Most deposit arguments are about a handful of spots: the oven, the shower, the fridge and the floors. Clean those well, take photos, and you have done most of what is in your control.'],
+      ['h', 'Before you clean'], ['ul', ['Read your lease for a cleaning clause and any move-out checklist.', 'Ask the office if they require professional carpet cleaning, and if they want a receipt.', 'Ask for a walk-through. Not every community offers one, but it tells you what they look at.', 'Keep the power and water on until the day after you clean.']],
+      ['h', 'Kitchen'], ['ul', ['Oven: racks out, door glass, the drawer underneath.', 'Fridge: shelves and drawers washed, door seal wiped, top dusted.', 'Cabinets and drawers: empty, crumbs out, wiped inside and out.', 'Microwave, stovetop, drip pans, sink and disposal rim.']],
+      ['h', 'Bathrooms'], ['ul', ['Tub and shower: soap scum, hard-water marks, drain cover.', 'Toilet: the base and behind it, not only the bowl.', 'Exhaust fan cover, mirror, medicine cabinet and vanity drawers.']],
+      ['h', 'Everywhere else'], ['ul', ['Blinds, window sills and patio door track.', 'Closet shelves and rods.', 'Light switches, door handles and marks on walls.', 'Baseboards, then vacuum and mop your way out of the door.']],
+      ['h', 'What Texas law says'], ['p', 'Texas Property Code Chapter 92 generally gives a landlord 30 days after you move out to refund the deposit or send an itemized list of deductions. You need to give them your forwarding address in writing. A landlord may not charge you for normal wear and tear. This is general information, not legal advice, so check your lease and the current law for your situation.'],
+      ['h', 'Take photos last'], ['p', 'Once it is clean and empty, photograph every room, the inside of the oven and fridge, and the shower. Keep them until the deposit is settled.'],
+      ['h', 'Short on time?'], ['p', 'If you can only do three things, do the oven, the shower and the floors. If you would rather do none of them, that is what we are for.'],
+    ] },
+  { date: '2027-01-07', slug: 'deep-clean-large-flower-mound-home', city: 'flower-mound', page: 'deep-cleaning', title: 'What a Deep Clean Covers in a Large Flower Mound Home',
+    desc: 'What is included in a deep clean of a 3,000 square foot home, how long it takes, what costs extra and how to get ready.',
+    blocks: [
+      ['p', 'In a big house, “deep clean” can mean almost anything. Here is what it means when we do one, so you can compare it with any quote you get.'],
+      ['h', 'What is included'], ['ul', ['Everything in a standard clean: kitchen, bathrooms, dusting, floors, trash.', 'Ceiling fans, light fixtures, vents and the tops of door frames.', 'Baseboards wiped by hand, along with blinds and window sills.', 'Soap scum and hard-water buildup in showers.', 'Kitchen cabinet fronts.']],
+      ['h', 'What costs extra'], ['p', 'Inside the oven, inside the fridge, inside cabinets and inside windows are add-ons. Not everyone needs them, so we would rather you choose than pay for them by default.'],
+      ['h', 'Where the time goes'], ['p', 'We plan about nine and a half cleaner-hours for a home around 3,000 square feet with two bathrooms, and half an hour more for each extra bathroom. With two cleaners, that is most of a day. Stairs, glass showers and high ceilings are what make a large home slower, more than the square footage.'],
+      ['h', 'How to get ready'], ['ul', ['Clear toys and clothes from the floor. You do not need to clean first.', 'Move small breakables you would rather nobody touched.', 'Tell us about marble, travertine or unsealed wood.', 'Decide where the dog will be.']],
+      ['h', 'After the deep clean'], ['p', 'If you already keep up with the house, one or two deep cleans a year is enough. If you do not, and nobody could blame you, follow it with a visit every two weeks. It costs less per visit, and you will not be back where you started by spring.'],
+    ] },
+  { date: '2027-01-12', slug: 'room-by-room-deep-cleaning-highland-village', city: 'highland-village', page: 'deep-cleaning', title: 'A Room-by-Room Deep Cleaning Plan for Highland Village Homes',
+    desc: 'The order to deep clean a house in, room by room, with the spots most people miss and how to spread it over a week.',
+    blocks: [
+      ['p', 'The order matters more than the products. Work from the top of each room to the bottom, and from the back of the house to the front. Do the floors once, at the end.'],
+      ['h', 'Day one: up high'], ['p', 'Fans, vents, light fixtures, curtain rods and door frames in every room. Slip an old pillowcase over each fan blade and pull it back, and the dust stays inside.'],
+      ['h', 'Day two: bathrooms'], ['p', 'Spray the shower and tub first and let the product sit while you do the mirror, counter and toilet. Scale on a faucet usually loosens after a few minutes under a cloth soaked in white vinegar. Keep vinegar off marble, travertine and other natural stone, and never mix it with bleach. Together they release a toxic gas.'],
+      ['h', 'Day three: kitchen'], ['p', 'Cabinet fronts, backsplash, stovetop, then the inside of the microwave. The top of the fridge and the gap beside the stove are the two most-missed spots in any kitchen.'],
+      ['h', 'Day four: bedrooms and living areas'], ['p', 'Blinds, sills, lamps, shelves and the headboard. Vacuum the mattress while the sheets are in the wash. Near the lake and under big trees, window tracks collect pollen and grit, so vacuum them dry before you wipe.'],
+      ['h', 'Day five: baseboards and floors'], ['p', 'Wipe baseboards by hand with a damp microfiber cloth, then vacuum edges first and mop last.'],
+      ['h', 'Or do it in one day'], ['p', 'Two people can do most homes in a day. It does not have to be you and your Saturday.'],
+    ] },
+  { date: '2027-01-14', slug: 'cleaning-acreage-homes-double-oak', city: 'double-oak', title: 'Cleaning Acreage Homes in Double Oak: Mudrooms, Pet Areas and Dust',
+    desc: 'How to keep dirt, dog hair and road dust under control in a home on a large lot, starting at the back door.',
+    blocks: [
+      ['p', 'On a bigger lot, the house does not get dirty evenly. It gets dirty at the door people actually use. Fix that spot and the rest of the house stays clean longer.'],
+      ['h', 'Set up the back door'], ['ul', ['One coarse mat outside and one washable mat inside, both long enough for two full steps.', 'A tray for boots and a hook at kid height.', 'A towel for the dog that lives by the door and gets washed weekly.']],
+      ['h', 'Pet areas'], ['p', 'Vacuum beds and the floor around them twice a week in shedding season. Wash bed covers in hot water if the label allows. Food bowls sit on a mat you can lift, because dried kibble is what sticks to tile.'],
+      ['h', 'Dust'], ['p', 'Change the air filter more often than the package says if you are near an unpaved drive or a mowed field, and check it monthly. Dust with a damp microfiber cloth. A dry duster mostly moves it around.'],
+      ['h', 'Hard floors'], ['p', 'Grit is what scratches wood, so vacuum or dust mop before you ever wet mop. Use a barely damp mop on wood, and only a cleaner the floor maker allows.'],
+      ['h', 'What to hand over'], ['p', 'Keep the daily ten minutes by the back door. Hand off the bathrooms, the baseboards and the floors. That split is the one most busy households can actually keep up.'],
+    ] },
+];

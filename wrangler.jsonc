@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ecleanintx",
+  "main": "worker/index.mjs",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "build": { "command": "node scripts/build.mjs" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "ecleanintx-leads", "database_id": "9bc0d26c-ad6a-4b0a-a3dd-ce2a81f0b294" }
+  ],
+  // Settings changed in the Cloudflare dashboard survive a deploy.
+  "keep_vars": true,
+  // Cloudflare looks after the DNS record and certificate.
+  // www is sent to this address by a redirect rule, so Google sees one web address only.
+  "routes": [{ "pattern": "ecleanintx.com", "custom_domain": true }],
+  "observability": { "enabled": true, "traces": { "enabled": true } }
+}
