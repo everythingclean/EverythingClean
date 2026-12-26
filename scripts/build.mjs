@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BIZ } from '../data/business.mjs';
 import { SERVICES, CHECKLIST, FAQS } from '../data/content.mjs';
-import { CITIES, REGIONS } from '../data/cities.mjs';
+import { CITIES, REGIONS, TOP } from '../data/cities.mjs';
 import { POSTS } from '../data/posts.mjs';
 import { SIZES, BEDS, BATHS, TYPICAL, EXTRA_BED, EXTRA_BATH, FREQUENCIES, DISCOUNTS, ADDONS, BUNDLES, MAX_UNITS, OFFICE, BUILD, byArea, RATES, HOURS, SCHEDULE, quote, fromPrice, money, addonIncluded, addonHidden } from '../src/pricing.mjs';
 import { ART, MARK } from './art.mjs';
@@ -97,7 +97,7 @@ ${trail ? `<div class="wrap">${crumbs(trail)}</div>` : ''}${body}
 <div class="brand">${logoWhite.replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true"')}<p>Home and office cleaning across ${BIZ.region}, run by ${BIZ.owner}.</p><p><a href="tel:${BIZ.tel}">${BIZ.phone}</a><br>${BIZ.email ? `<a href="mailto:${BIZ.email}">${BIZ.email}</a><br>` : ''}${BIZ.hoursText}<br>${BIZ.address.city ? `${BIZ.address.city}, TX` : esc(BIZ.locationText)}</p></div>
 <div><h2>For your home</h2>${map(HOME, (s) => `<a href="${url(s)}">${s.name}</a>`)}<a href="/services/recurring-cleaning/">Recurring cleaning</a></div>
 <div><h2>For your business</h2>${map(WORK, (s) => `<a href="${url(s)}">${s.name}</a>`)}</div>
-<div><h2>Where we clean</h2>${map(CITIES.filter((c) => c.wave === 1), (c) => `<a href="${cityUrl(c)}">${c.name}</a>`)}<a href="/service-areas/">All ${CITIES.length} cities</a></div>
+<div><h2>Where we clean</h2>${map(TOP.slice(0, 8), (c) => `<a href="${cityUrl(c)}">${c.name}</a>`)}<a href="/service-areas/">All ${CITIES.length} cities</a></div>
 <div><h2>Company</h2><a href="/pricing/">Pricing</a><a href="/add-ons/">Add-ons</a><a href="/about/">About</a>${posts.length ? '<a href="/blog/">Blog</a>' : ''}<a href="/faq/">Questions</a><a href="/contact/">Contact</a>${map(Object.entries(BIZ.social).filter(([, v]) => v), ([k, v]) => `<a href="${v}" rel="noopener">${k[0].toUpperCase() + k.slice(1)}</a>`)}</div>
 <p class="legal">© ${new Date().getFullYear()} ${BIZ.legalName}. <a href="/privacy/">Privacy</a> <a href="/terms/">Terms</a></p>
 </div></footer>
@@ -148,7 +148,7 @@ ${BIZ.reviews.length ? `<section class="wrap"><h2>What customers say</h2><div cl
 
 <section class="owner"><div class="wrap"><div class="face">${MARK('#0B3F43', '#fff')}</div><div><h2>You will know who to call</h2><p>${BIZ.name} is owned and run by ${BIZ.owner}, here in ${BIZ.region}. It is a new company, so you are not customer number four thousand. You are someone whose name we will remember.</p><p><a href="/about/">Meet ${BIZ.ownerFirst}</a></p></div></div></section>
 
-<section class="wrap"><div class="head"><h2>Where we clean</h2><a href="/service-areas/">Service areas</a></div><ul class="cities">${map(CITIES.slice(0, 14), (c) => `<li><a href="${cityUrl(c)}">${c.name}</a></li>`)}<li><a href="/service-areas/">All ${CITIES.length} cities</a></li></ul></section>
+<section class="wrap"><div class="head"><h2>Where we clean</h2><a href="/service-areas/">Service areas</a></div><ul class="cities">${map(TOP, (c) => `<li><a href="${cityUrl(c)}">${c.name}</a></li>`)}<li><a href="/service-areas/">All ${CITIES.length} cities</a></li></ul></section>
 <section class="wrap narrow"><h2>Before you ask</h2>${faqList([FAQS[0][1][0], FAQS[0][1][2], FAQS[1][1][0], FAQS[1][1][1], FAQS[2][1][0], FAQS[2][1][2]])}<p class="note"><a href="/faq/">More answers</a></p></section>
 ${closing()}` });
 
@@ -195,7 +195,7 @@ ${table('Prices by home size', ['Home size', 'Standard', 'Deep', 'Move'], map(SI
 
 /* ---------- areas ---------- */
 add({
-  path: '/service-areas/', title: 'House Cleaning Service Areas in DFW | Everything Clean in Texas', desc: `House and office cleaning in ${CITIES.map((c) => c.name).join(', ')} and nearby DFW cities. See local prices and book online.`,
+  path: '/service-areas/', title: 'House Cleaning Service Areas in DFW | Everything Clean in Texas', desc: `House and office cleaning in ${CITIES.length} DFW cities, including ${TOP.slice(0, 6).map((c) => c.name).join(', ')} and Lewisville. Find yours and see your price.`,
   trail: [['Home', '/'], ['Service areas']],
   body: `<section class="wrap page"><h1>Where we clean in Dallas-Fort Worth</h1><p class="lead">We start around Lewisville Lake and work outward. Pick your city for local advice and prices.</p>${map(REGIONS, ([k, name]) => { const list = CITIES.filter((c) => c.region === k); return list.length ? `<h2>${name}</h2><ul class="citylist">${map(list, (c) => `<li><a href="${cityUrl(c)}"><strong>${c.name}</strong><span>${c.line}</span></a>${c.pages.length ? `<p class="subs">${c.pages.map((x) => `<a href="${subUrl(c, x)}">${x.name}</a>`).join(' ')}</p>` : ''}</li>`)}</ul>` : ''; })}</section>
 <section class="wrap narrow"><h2>Not on the list?</h2><p>Smaller towns are on the page of the city next door. Text us your ZIP code and we will tell you straight whether we can get to you.</p><div class="row">${callText}</div></section>${closing()}` });
