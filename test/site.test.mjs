@@ -116,12 +116,12 @@ test('Google Calendar: busy time blocks, booking adds, losing the job removes', 
 test('if Google and email are down, the lead is still saved and flagged', async () => {
   google(); Object.assign(env, { EMAIL: { send: async () => { throw Object.assign(new Error('no'), { code: 'E_TEST' }); } }, ALERT_EMAIL: 'o@x.co' }); googleDown = true;
   const r = await call('POST', '/api/leads', lead()); assert.equal(r.d.ok, true);
-  assert.match(env.DB.raw.prepare('SELECT sync_note s FROM leads').get().s, /Google.*Alert email: E_TEST/);
+  assert.match(env.DB.raw.prepare('SELECT sync_note s FROM leads').get().s, /Google.*Alert email to o@x.co: E_TEST/);
 });
 test('the alert email carries everything the customer sent', async () => {
-  const out = []; Object.assign(env, { EMAIL: { send: async (m) => { out.push(m); } }, ALERT_EMAIL: 'o@x.co, p@x.co' });
+  const out = []; Object.assign(env, { EMAIL: { send: async (m) => { if (m.to === 'bad@x.co') throw Object.assign(new Error('no'), { code: 'E_TEST' }); out.push(m); } }, ALERT_EMAIL: 'bad@x.co, o@x.co, p@x.co' });
   await call('POST', '/api/leads', lead({ email: 'jo@x.co', address: '1 Elm St', zip: '75067', addons: ['fridge', 'oven', 'windows:4'], discount: 'new', frequency: 'weekly', message: 'Two <b>dogs</b>\r\nBcc: x', marketing_ok: true, source: '/pricing/' }));
-  const [m] = out; assert.equal(out.length, 1); assert.deepEqual(m.to, ['o@x.co', 'p@x.co']); assert.equal(m.replyTo, 'jo@x.co');
+  const [m] = out; assert.deepEqual(out.map((x) => x.to), ['o@x.co', 'p@x.co']); assert.match(env.DB.raw.prepare('SELECT sync_note s FROM leads').get().s, /bad@x.co: E_TEST/); assert.equal(m.replyTo, 'jo@x.co');
   for (const s of ['Jo Smith', '(817) 555-0123', 'jo@x.co', '1 Elm St, 75067', 'Every week', '3 bed, 2 bath', 'Inside windows, 4 windows', 'Appliance Refresh', 'New customer', '$290', '8 to 9 AM', 'Two <b>dogs</b>', '/pricing/']) assert.ok(m.text.includes(s), s);
   assert.ok(!m.html.includes('<b>dogs') && !/[\r\n]/.test(m.subject));
 });

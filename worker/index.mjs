@@ -183,10 +183,10 @@ function describe(l, service, q) {
 }
 const escHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const alertsOn = (env) => !!(env.EMAIL && env.ALERT_EMAIL);
-function alertEmail(env, l, service, rows, text) {
+function alertEmail(env, to, l, service, rows, text) {
   const tel = `+1${l.phone.replace(/\D/g, '')}`, button = (href, label) => `<a href="${href}" style="display:inline-block;margin:0 8px 8px 0;padding:12px 20px;border-radius:24px;background:#0B3F43;color:#fff;text-decoration:none;font-weight:bold">${label}</a>`;
   return env.EMAIL.send({
-    from: { email: 'leads@ecleanintx.com', name: BIZ.name }, to: env.ALERT_EMAIL.split(',').map((x) => x.trim()).filter(Boolean), ...(l.email && { replyTo: l.email }),
+    from: { email: 'leads@ecleanintx.com', name: BIZ.name }, to, ...(l.email && { replyTo: l.email }),
     subject: `New lead: ${l.name}, ${service.name}${l.estimate ? `, $${l.estimate}` : ''}`.replace(/[\r\n]/g, ' '),
     text: `${text}\n\nOpen the dashboard: ${BIZ.site}/admin/`,
     html: `<div style="font-family:Arial,sans-serif;color:#0B3F43;max-width:600px"><h1 style="font-size:22px">New lead from ${escHtml(l.name)}</h1><p>${button(`tel:${tel}`, 'Call')}${button(`sms:${tel}`, 'Text')}${button(`${BIZ.site}/admin/`, 'Open dashboard')}</p><table style="border-collapse:collapse;width:100%;font-size:16px">${rows.map(([k, v]) => `<tr><th align="left" valign="top" style="padding:10px 14px 10px 0;border-bottom:1px solid #CFE6E3;white-space:nowrap">${k}</th><td style="padding:10px 0;border-bottom:1px solid #CFE6E3">${escHtml(v).replace(/\n/g, '<br>')}</td></tr>`).join('')}</table></div>`,
@@ -203,7 +203,10 @@ async function afterLead(env, l, service, q, held) {
     } catch (e) { problems.push(e.message); }
   }
   if (alertsOn(env)) {
-    try { await alertEmail(env, l, service, rows, text); } catch (e) { problems.push(`Alert email: ${e.code || e.message}`); }
+    // One email each: Cloudflare refuses the whole message if any address on it is not verified.
+    for (const to of env.ALERT_EMAIL.split(',').map((x) => x.trim()).filter(Boolean)) {
+      try { await alertEmail(env, to, l, service, rows, text); } catch (e) { problems.push(`Alert email to ${to}: ${e.code || e.message}`); }
+    }
   }
   if (problems.length) {
     console.error(JSON.stringify({ event: 'follow_up_failed', id: l.id, problems }));
