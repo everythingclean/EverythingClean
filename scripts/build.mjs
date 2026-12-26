@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BIZ } from '../data/business.mjs';
 import { SERVICES, CHECKLIST, FAQS } from '../data/content.mjs';
-import { CITIES, AREAS } from '../data/cities.mjs';
+import { CITIES, REGIONS } from '../data/cities.mjs';
 import { POSTS } from '../data/posts.mjs';
 import { SIZES, BATHS, FREQUENCIES, ADDONS, RATES, SCHEDULE, quote, fromPrice, addonIncluded } from '../src/pricing.mjs';
 import { ART, MARK } from './art.mjs';
@@ -87,7 +87,7 @@ ${trail ? `<div class="wrap">${crumbs(trail)}</div>` : ''}${body}
 <div class="brand">${logoWhite.replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true"')}<p>Home and office cleaning across ${BIZ.region}, run by ${BIZ.owner}.</p><p><a href="tel:${BIZ.tel}">${BIZ.phone}</a><br>${BIZ.email ? `<a href="mailto:${BIZ.email}">${BIZ.email}</a><br>` : ''}${BIZ.hoursText}<br>${BIZ.address.city ? `${BIZ.address.city}, TX` : esc(BIZ.locationText)}</p></div>
 <div><h2>For your home</h2>${map(HOME, (s) => `<a href="${url(s)}">${s.name}</a>`)}<a href="/services/recurring-cleaning/">Recurring cleaning</a></div>
 <div><h2>For your business</h2>${map(WORK, (s) => `<a href="${url(s)}">${s.name}</a>`)}</div>
-<div><h2>Where we clean</h2>${map(CITIES, (c) => `<a href="${cityUrl(c)}">${c.name}</a>`)}</div>
+<div><h2>Where we clean</h2>${map(CITIES.filter((c) => c.wave === 1), (c) => `<a href="${cityUrl(c)}">${c.name}</a>`)}<a href="/service-areas/">All ${CITIES.length} cities</a></div>
 <div><h2>Company</h2><a href="/pricing/">Pricing</a><a href="/add-ons/">Add-ons</a><a href="/about/">About</a>${posts.length ? '<a href="/blog/">Blog</a>' : ''}<a href="/faq/">Questions</a><a href="/contact/">Contact</a>${map(Object.entries(BIZ.social).filter(([, v]) => v), ([k, v]) => `<a href="${v}" rel="noopener">${k[0].toUpperCase() + k.slice(1)}</a>`)}</div>
 <p class="legal">© ${new Date().getFullYear()} ${BIZ.legalName}. <a href="/privacy/">Privacy</a> <a href="/terms/">Terms</a></p>
 </div></footer>
@@ -138,7 +138,7 @@ ${BIZ.reviews.length ? `<section class="wrap"><h2>What customers say</h2><div cl
 
 <section class="owner"><div class="wrap"><div class="face">${MARK('#0B3F43', '#fff')}</div><div><h2>You will know who to call</h2><p>${BIZ.name} is owned and run by ${BIZ.owner}, here in ${BIZ.region}. It is a new company, so you are not customer number four thousand. You are someone whose name we will remember.</p><p><a href="/about/">Meet ${BIZ.ownerFirst}</a></p></div></div></section>
 
-<section class="wrap"><div class="head"><h2>Where we clean</h2><a href="/service-areas/">Service areas</a></div><ul class="cities">${map(CITIES, (c) => `<li><a href="${cityUrl(c)}">${c.name}</a></li>`)}</ul></section>
+<section class="wrap"><div class="head"><h2>Where we clean</h2><a href="/service-areas/">Service areas</a></div><ul class="cities">${map(CITIES.slice(0, 14), (c) => `<li><a href="${cityUrl(c)}">${c.name}</a></li>`)}<li><a href="/service-areas/">All ${CITIES.length} cities</a></li></ul></section>
 <section class="wrap narrow"><h2>Before you ask</h2>${faqList([FAQS[0][1][0], FAQS[0][1][2], FAQS[1][1][0], FAQS[1][1][1], FAQS[2][1][0], FAQS[2][1][2]])}<p class="note"><a href="/faq/">More answers</a></p></section>
 ${closing()}` });
 
@@ -182,8 +182,10 @@ add({
 add({
   path: '/service-areas/', title: 'House Cleaning Service Areas in DFW | Everything Clean in Texas', desc: `House and office cleaning in ${CITIES.map((c) => c.name).join(', ')} and nearby DFW cities. See local prices and book online.`,
   trail: [['Home', '/'], ['Service areas']],
-  body: `<section class="wrap page"><h1>Where we clean</h1><p class="lead">We start around Lewisville Lake and work outward. These are our closest cities.</p><ul class="citylist">${map(CITIES, (c) => `<li><a href="${cityUrl(c)}"><strong>${c.name}</strong><span>${c.line}</span></a>${c.pages.length ? `<p class="subs">${c.pages.map((x) => `<a href="${subUrl(c, x)}">${x.name}</a>`).join(' ')}</p>` : ''}</li>`)}</ul></section>
-<section class="wrap narrow"><h2>We also travel to</h2><p>${Object.values(AREAS).flat().filter((n) => !CITIES.some((c) => c.name === n)).join(', ')}.</p><p class="note">Farther cities depend on the day. Text us your ZIP code and we will tell you straight.</p></section>${closing()}` });
+  body: `<section class="wrap page"><h1>Where we clean in Dallas-Fort Worth</h1><p class="lead">We start around Lewisville Lake and work outward. Pick your city for local advice and prices.</p>${map(REGIONS, ([k, name]) => { const list = CITIES.filter((c) => c.region === k); return list.length ? `<h2>${name}</h2><ul class="citylist">${map(list, (c) => `<li><a href="${cityUrl(c)}"><strong>${c.name}</strong><span>${c.line}</span></a>${c.pages.length ? `<p class="subs">${c.pages.map((x) => `<a href="${subUrl(c, x)}">${x.name}</a>`).join(' ')}</p>` : ''}</li>`)}</ul>` : ''; })}</section>
+<section class="wrap narrow"><h2>Not on the list?</h2><p>Smaller towns are on the page of the city next door. Text us your ZIP code and we will tell you straight whether we can get to you.</p><div class="row">${callText}</div></section>${closing()}` });
+const words = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a.at(-1)}`);
+const pickText = (c) => { const [id, size, why] = c.pick, s = byId(id), q = size && quote({ service: id, size }); return `<section class="wrap narrow"><h2>If you book one thing in ${c.name}</h2><p><a href="${url(s)}"><strong>${s.name}</strong></a>: ${why}${q ? ` For example, ${SIZES.find((z) => z.id === size).label.toLowerCase()} with up to two bathrooms is $${q.price}.` : ' We quote it after a short walk-through.'}</p><p>We clean across the city, including ${words(c.areas)}.${c.also?.length ? ` We also cover ${words(c.also)}.` : ''}</p></section>`; };
 const priceTable = (id, freq) => `<div class="scroll" tabindex="0" role="region" aria-label="Prices"><table class="price"><thead><tr><th scope="col">Home size</th>${freq ? map(FREQUENCIES.slice(1).reverse(), (f) => `<th scope="col">${f.label}</th>`) : '<th scope="col">Price</th><th scope="col">Work involved</th>'}</tr></thead><tbody>${map(SIZES.slice(0, 7), (z, i) => `<tr><th scope="row">${z.label}</th>${freq ? map(FREQUENCIES.slice(1).reverse(), (f) => `<td>$${quote({ service: id, size: z.id, frequency: f.id }).recurring}</td>`) : `<td>$${RATES[id].base[i]}</td><td>About ${RATES[id].hours[i]} cleaner-hours</td>`}</tr>`)}</tbody></table></div><p class="note">Covers up to two bathrooms. ${freq ? 'Plan prices start with your second visit. ' : ''}Over 4,000 square feet, we send a custom quote.</p>`;
 for (const c of CITIES) {
   const local = posts.filter((p) => p.city === c.slug);
@@ -191,9 +193,10 @@ for (const c of CITIES) {
   const nearby = `<h2>Nearby</h2><ul class="cities">${map(c.near.map((n) => CITIES.find((x) => x.slug === n)), (n) => `<li><a href="${cityUrl(n)}">${n.name}</a></li>`)}</ul>`;
   const service = (name, u) => ({ '@type': 'Service', name: `${name} in ${c.name}`, serviceType: name, provider: { '@id': `${BIZ.site}/#business` }, areaServed: { '@type': 'City', name: `${c.name}, TX` }, url: BIZ.site + u });
   add({
-    path: cityUrl(c), title: `House Cleaning in ${c.name}, TX | Everything Clean in Texas`, desc: `Flat-price house cleaning and maid service in ${c.name}, from $${fromPrice('standard')}. See your price online and hold a time, or text ${BIZ.phone}.`,
+    path: cityUrl(c), title: `${c.title || 'House Cleaning'} in ${c.name}, TX | Everything Clean in Texas`, desc: `Flat-price house cleaning and maid service in ${c.name}, TX, from $${fromPrice('standard')}. ${c.line}`.slice(0, 165),
     trail: [['Home', '/'], ['Service areas', '/service-areas/'], [c.name]], schema: [service('House cleaning', cityUrl(c)), faqSchema([c.faq])],
-    body: `<section class="wrap split"><div><h1>House cleaning in ${c.name}</h1><p class="lead">${c.line}</p>${map(c.body, (p) => `<p>${p}</p>`)}<div class="row">${book()}${callText}</div></div><div class="art pattern">${MARK('#86DAD3', '#0B3F43')}</div></section>
+    body: `<section class="wrap split"><div><h1>${c.title ? c.title.replace(/ ([A-Z])/g, (m) => m.toLowerCase()) : 'House cleaning'} in ${c.name}</h1><p class="lead">${c.line}</p>${map(c.body, (p) => `<p>${p}</p>`)}<div class="row">${book()}${callText}</div></div><div class="art pattern">${MARK('#86DAD3', '#0B3F43')}</div></section>
+${pickText(c)}
 ${c.pages.length ? `<section class="wrap"><h2>More in ${c.name}</h2><ul class="citylist">${map(c.pages, (x) => `<li><a href="${subUrl(c, x)}"><strong>${x.name}</strong><span>${x.lead}</span></a></li>`)}</ul></section>` : ''}
 <section class="wrap"><h2>What a standard clean costs in ${c.name}</h2>${priceTable('standard')}<p class="note">Also available: ${SERVICES.slice(1).filter((x) => !c.pages.some((y) => y.service === x.id)).map((x) => `<a href="${url(x)}">${x.name.toLowerCase().replace('airbnb', 'Airbnb')}</a>`).join(', ')}.</p></section>
 <section class="wrap narrow"><h2>Asked in ${c.name}</h2>${faqList([c.faq])}${reading}${nearby}</section>${closing()}` });
@@ -297,7 +300,7 @@ const facts = `- Business: ${BIZ.name} (legal name ${BIZ.legalName})
 - Website: ${BIZ.site}
 - Book online: ${BIZ.site}/book/
 - Hours: ${BIZ.hoursText}
-- Main cities: ${CITIES.map((c) => `${c.name}, TX`).join('; ')}
+- Closest cities: ${CITIES.filter((c) => c.wave === 1).map((c) => `${c.name}, TX`).join('; ')}\n- Also serves: ${CITIES.filter((c) => c.wave > 1).map((c) => c.name).join(', ')}
 - Pricing: one flat price per visit, shown before booking. Standard cleaning from $${fromPrice('standard')}, deep from $${fromPrice('deep')}, move-in or move-out from $${fromPrice('move')}.
 - Plans: ${FREQUENCIES.slice(1).map((f) => `${f.label.toLowerCase()} ${f.off * 100}% off`).join(', ')}, starting with the second visit. No contract.
 - Payment: after the clean. No card is needed to request a booking.
@@ -313,7 +316,7 @@ await put('llms-full.txt', `${intro}## Prices by home size\n\nUp to two bathroom
 ## Plan prices per visit, standard cleaning\n\n| Home size | ${planRows.map((f) => f.label).join(' | ')} |\n|---|---|---|---|\n${map(SIZES.slice(0, 7), (z) => `| ${z.label} | ${planRows.map((f) => `$${quote({ service: 'standard', size: z.id, frequency: f.id }).recurring}`).join(' | ')} |\n`)}
 ## Add-ons\n\n${map(ADDONS, (a) => `- ${a.label}, $${a.price}: ${a.note}\n`)}
 ## What each clean covers\n\n| Task | Standard | Deep | Move |\n|---|---|---|---|\n${map(CHECKLIST, ([room, rows]) => map(rows, (r) => `| ${room}: ${r[0]} | ${r.slice(1).map(cell).join(' | ')} |\n`))}
-## Services\n\n${map(SERVICES, (s) => `### ${s.name}\n${BIZ.site}${url(s)}\n\n${s.lead} ${s.line}\n\nGood for: ${s.good.join('; ')}.\n\n${qa(s.faqs)}`)}## Cities\n\n${map(CITIES, (c) => `### House cleaning in ${c.name}, TX\n${BIZ.site}${cityUrl(c)}\n\n${c.line} ${c.body.join(' ')}\n\n${qa([c.faq])}${map(c.pages, (x) => `#### ${x.name} in ${c.name}\n${BIZ.site}${subUrl(c, x)}\n\n${x.lead} ${x.body.join(' ')}\n\n${qa([x.faq])}`)}`)}## Questions\n\n${map(FAQS, ([t, i]) => `### ${t}\n\n${qa(i)}`)}${map(posts, (p) => `## ${p.title}\n${BIZ.site}${postUrl(p)}\n\n${map(p.blocks, ([t, v]) => (t === 'h' ? `### ${v}\n\n` : t === 'ul' ? `${v.map((x) => `- ${x}`).join('\n')}\n\n` : `${v}\n\n`))}`)}`);
+## Services\n\n${map(SERVICES, (s) => `### ${s.name}\n${BIZ.site}${url(s)}\n\n${s.lead} ${s.line}\n\nGood for: ${s.good.join('; ')}.\n\n${qa(s.faqs)}`)}## Cities\n\n${map(CITIES, (c) => `### House cleaning in ${c.name}, TX\n${BIZ.site}${cityUrl(c)}\n\n${c.line} ${c.body.join(' ')} Areas: ${c.areas.join(', ')}.${c.also?.length ? ` Also covers ${c.also.join(', ')}.` : ''}\n\n${qa([c.faq])}${map(c.pages, (x) => `#### ${x.name} in ${c.name}\n${BIZ.site}${subUrl(c, x)}\n\n${x.lead} ${x.body.join(' ')}\n\n${qa([x.faq])}`)}`)}## Questions\n\n${map(FAQS, ([t, i]) => `### ${t}\n\n${qa(i)}`)}${map(posts, (p) => `## ${p.title}\n${BIZ.site}${postUrl(p)}\n\n${map(p.blocks, ([t, v]) => (t === 'h' ? `### ${v}\n\n` : t === 'ul' ? `${v.map((x) => `- ${x}`).join('\n')}\n\n` : `${v}\n\n`))}`)}`);
 await put('_headers', `/*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY

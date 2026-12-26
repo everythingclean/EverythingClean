@@ -14,7 +14,7 @@ The website, booking form, lead database and owner dashboard for ecleanintx.com.
 | Phone, hours, location, social links, reviews, "insured" line | `data/business.mjs` |
 | Prices, add-ons, discounts, arrival times, crews, closed days | `src/pricing.mjs` |
 | Services, questions, the checklist | `data/content.mjs` |
-| City pages, and which SEO wave is live (`LIVE_WAVE`) | `data/cities.mjs` |
+| City pages. Write something true and specific for each one | `data/cities.mjs` |
 | Blog posts | `data/posts.mjs` |
 | Page layout and wording | `scripts/build.mjs` |
 | Look | `src/site.css` |

@@ -78,3 +78,6 @@ input:not([type=checkbox],[type=radio]),select,textarea{width:100%;min-height:52
 .admin main{padding-block:36px 80px}#login{max-width:380px;margin:8vh auto;display:grid;gap:18px}#login h1,#board h1{font-size:2.4rem}.filters{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0}.filters button{background:#fff;font:500 1rem Figtree;cursor:pointer}.filters [aria-pressed=true]{background:var(--egg);border-color:var(--ink)}
 .lead-card{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px 36px;padding:24px 0;border-top:2px solid var(--line)}.lead-card h2{font-size:1.5rem}.lead-card .warn{color:var(--err);font-weight:600}.lead-card .msg{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--mist);padding:10px 14px;border-radius:10px;margin-top:10px}.lead-card textarea{min-height:90px;margin-top:4px}.lead-card label{font-weight:600}#board section{margin-top:56px}#block{margin:16px 0}#block input{width:auto}#blocks li{display:flex;gap:16px;align-items:center}@media(max-width:760px){.lead-card{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.page .citylist{margin-top:0}
+.narrow>p+p{margin-top:1em}
