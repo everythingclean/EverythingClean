@@ -1,27 +1,40 @@
 // One price book. The website, the quote builder and the server all read this file,
 // so a change here changes the price everywhere at once.
-// DRAFT PRICES: La'Neacca must approve every number before launch.
+// Source: La'Neacca Brown's approved price sheet, December 2026. Prices do not include sales tax.
 
+// Each size covers the bedrooms and bathrooms listed. More rooms than that cost extra.
 export const SIZES = [
-  { id: 's1', label: 'Under 1,000 sq ft' },
-  { id: 's2', label: '1,000 to 1,499 sq ft' },
-  { id: 's3', label: '1,500 to 1,999 sq ft' },
-  { id: 's4', label: '2,000 to 2,499 sq ft' },
-  { id: 's5', label: '2,500 to 2,999 sq ft' },
-  { id: 's6', label: '3,000 to 3,499 sq ft' },
-  { id: 's7', label: '3,500 to 3,999 sq ft' },
-  { id: 's8', label: '4,000 sq ft or more' }, // always a custom quote
+  { id: 's1', label: 'Up to 600 sq ft', rooms: 'Studio, 1 bath', beds: 0, baths: 1 },
+  { id: 's2', label: '601 to 900 sq ft', rooms: '1 bed, 1 bath', beds: 1, baths: 1 },
+  { id: 's3', label: '901 to 1,200 sq ft', rooms: '2 bed, 1 bath', beds: 2, baths: 1 },
+  { id: 's4', label: '1,201 to 1,500 sq ft', rooms: '2 bed, 2 bath', beds: 2, baths: 2 },
+  { id: 's5', label: '1,501 to 2,000 sq ft', rooms: '3 bed, 2 bath', beds: 3, baths: 2 },
+  { id: 's6', label: '2,001 to 3,000 sq ft', rooms: '4 bed, 3 bath', beds: 4, baths: 3 },
+  { id: 's7', label: '3,001 to 3,500 sq ft', rooms: '5 bed, 3 bath', beds: 5, baths: 3 },
+  { id: 's8', label: 'Over 3,500 sq ft', rooms: '6 or more bedrooms', beds: 5, baths: 3 }, // always a custom quote
 ];
+export const TYPICAL = 's5'; // the home used in examples
+export const BEDS = [{ id: '0', label: 'Studio' }, '1', '2', '3', '4', '5', '6+']; // 6+ is always a custom quote
 export const BATHS = ['1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5+'];
+export const EXTRA_BATH = 35; // per full bathroom past the size's own. A half bath is free.
+export const EXTRA_BED = 30;
 
-// base: price by size. hours: cleaner-hours by size (labor, not clock time).
-// The base price covers up to 2 bathrooms.
+// Price by size. A home service that is not listed here is always quoted by hand.
 export const RATES = {
-  standard: { base: [165, 195, 229, 259, 289, 329, 375], hours: [2.5, 3, 3.5, 4, 4.5, 5, 6], bath: 20 },
-  deep: { base: [269, 325, 385, 435, 485, 555, 629], hours: [4.5, 5.5, 6.5, 7.5, 8.5, 9.5, 11], bath: 30 },
-  move: { base: [309, 375, 445, 505, 559, 625, 709], hours: [5, 6, 7, 8, 9, 10.5, 12], bath: 30 },
-  turnover: { base: [139, 165, 195, 225, 255, 295, 339], hours: [2.5, 3, 3.5, 4, 4.5, 5, 6], bath: 20 },
-  event: { base: [179, 209, 245, 279, 309, 349, 399], hours: [3, 3.5, 4, 4.5, 5, 6, 7], bath: 20 },
+  standard: { base: [99, 129, 149, 169, 199, 259, 319] },
+  deep: { base: [179, 219, 249, 279, 329, 399, 499] },
+  move: { base: [249, 299, 339, 369, 429, 529, 629] },
+};
+// Starting prices for work that is quoted.
+const FROM = { luxe: 299, office: 150, construction: 300 };
+// Our estimate of cleaner-hours by size (labor, not clock time). Used only to hold enough time.
+export const HOURS = {
+  standard: [2, 2.5, 3, 3, 4, 4.5, 5.5, 7],
+  deep: [3.5, 4.5, 5, 6, 7, 8.5, 10, 12],
+  luxe: [5, 6, 6.5, 7.5, 8.5, 10, 11.5, 13.5],
+  move: [4, 5, 5.5, 6.5, 7.5, 9, 10.5, 13],
+  turnover: [2, 2.5, 3, 3.5, 4, 5, 6, 7],
+  event: [2.5, 3, 3.5, 4, 4.5, 5.5, 6.5, 8],
 };
 // Discounts apply to standard cleans from the second visit on.
 export const FREQUENCIES = [
@@ -30,20 +43,51 @@ export const FREQUENCIES = [
   { id: 'biweekly', label: 'Every 2 weeks', off: 0.15 },
   { id: 'weekly', label: 'Every week', off: 0.2 },
 ];
-export const ADDONS = [
-  { id: 'fridge', label: 'Inside the fridge', price: 30, hours: 0.5, note: 'Shelves and drawers out, washed, dried and put back.' },
-  { id: 'oven', label: 'Inside the oven', price: 30, hours: 0.75, note: 'Racks, door glass and the baked-on spots.' },
-  { id: 'cabinets', label: 'Inside empty cabinets', price: 40, hours: 0.75, note: 'Kitchen cabinets and drawers, wiped out once they are empty.' },
-  { id: 'windows', label: 'Inside windows', price: 35, hours: 0.75, note: 'Glass, sills and tracks you can reach from indoors.' },
-  { id: 'laundry', label: 'Laundry, washed and folded', price: 35, hours: 0.5, note: 'Up to two loads, run while we clean and folded before we go.' },
-  { id: 'linens', label: 'Fresh bed linens', price: 15, hours: 0.25, note: 'Leave clean sheets out and we will change up to two beds.' },
-  { id: 'dishes', label: 'Dishes done', price: 20, hours: 0.5, note: 'Loaded, hand-washed where needed, sink left empty.' },
-  { id: 'baseboards', label: 'Baseboards by hand', price: 35, hours: 0.75, note: 'Hand-wiped, every room. Already part of a deep clean.' },
-  { id: 'pets', label: 'Heavy pet hair', price: 25, hours: 0.5, note: 'Extra passes on sofas, stairs and pet beds.' },
-  { id: 'patio', label: 'Patio or balcony reset', price: 30, hours: 0.5, note: 'Swept, cobwebs down, table and chairs wiped.' },
+// One per visit, first visit only. The owner checks eligibility when she confirms.
+export const DISCOUNTS = [
+  { id: 'none', label: 'None' },
+  { id: 'new', label: 'New customer', off: 20, min: 150 },
+  { id: 'friend', label: 'A friend sent me', off: 20, min: 150 },
+  { id: 'service', label: 'Military, senior or first responder', pct: 0.1 },
 ];
-const INCLUDED = { deep: ['baseboards'], move: ['baseboards', 'cabinets', 'oven', 'fridge', 'linens', 'laundry', 'dishes', 'pets'] };
+// unit: priced per item, so the customer picks how many.
+export const ADDONS = [
+  { id: 'fridge', label: 'Inside the fridge', price: 45, hours: 0.5, note: 'Shelves and drawers out, washed, dried and put back.' },
+  { id: 'oven', label: 'Inside the oven', price: 45, hours: 0.75, note: 'Racks, door glass and the baked-on spots.' },
+  { id: 'microwave', label: 'Inside the microwave', price: 15, hours: 0.25, note: 'Plate out, walls, roof and door wiped clean.' },
+  { id: 'cabinets', label: 'Inside empty cabinets', price: 60, hours: 1, note: 'Kitchen cabinets and drawers, wiped out once they are empty.' },
+  { id: 'windows', label: 'Inside windows', price: 8, unit: 'window', hours: 0.15, note: 'The glass, from indoors.' },
+  { id: 'blinds', label: 'Detailed blinds', price: 10, unit: 'window', hours: 0.2, note: 'Slat by slat. Already part of a deep clean.' },
+  { id: 'baseboards', label: 'Baseboards by hand', price: 45, hours: 0.75, note: 'Hand-wiped, every room. Already part of a deep clean.' },
+  { id: 'bathroom', label: 'Bathroom Refresh', price: 59, unit: 'bathroom', hours: 0.75, note: 'Detailed shower, tub, tile and fixtures. Already part of a deep clean.' },
+  { id: 'walls', label: 'Wall spot cleaning', price: 45, hours: 0.75, note: 'Fingerprints, scuffs and splashes you can point to.' },
+  { id: 'linens', label: 'Bed linens changed', price: 15, unit: 'bed', hours: 0.2, note: 'Leave clean sheets out and we will make the bed with them.' },
+  { id: 'garage', label: 'Garage cleaning', price: 65, hours: 1, note: 'Swept out, cobwebs down, clear surfaces wiped.' },
+  { id: 'patio', label: 'Patio cleaning', price: 50, hours: 0.75, note: 'Swept, cobwebs down, table and chairs wiped.' },
+  { id: 'eco', label: 'Eco-friendly products', price: 20, hours: 0, note: 'We use eco-friendly products for the whole visit.' },
+];
+export const MAX_UNITS = 40;
+// Applied automatically whenever they cost less than the same add-ons one by one.
+export const BUNDLES = [
+  { id: 'kitchen', label: 'Kitchen Refresh', price: 89, covers: { fridge: 1, oven: 1, microwave: 1 }, note: 'Inside the fridge, oven and microwave' },
+  { id: 'home', label: 'Home Refresh', price: 109, covers: { baseboards: 1, walls: 1, windows: 5 }, note: 'Baseboards, wall spots and 5 inside windows' },
+  { id: 'outdoor', label: 'Outdoor Refresh', price: 99, covers: { garage: 1, patio: 1 }, note: 'Garage and patio' },
+  { id: 'appliance', label: 'Appliance Refresh', price: 79, covers: { fridge: 1, oven: 1 }, note: 'Inside the fridge and oven' },
+  { id: 'window', label: 'Window Refresh', price: 65, covers: { windows: 10 }, note: 'Up to 10 inside windows' },
+];
+// Quoted after a look at the space, but the rates are public.
+export const OFFICE = { routine: 0.12, deep: 0.25, min: 150, areas: [500, 1000, 1500, 2000, 2500, 3000, 4000, 5000] };
+export const BUILD = { min: 300, areas: [1000, 2000, 3000, 4000], phases: [
+  { label: 'Rough clean', rate: 0.45, note: 'First dust, floors and agreed debris' }, { label: 'Detailed clean', rate: 0.5, note: 'Fixtures, cabinets, rooms and floors' },
+  { label: 'Final clean', rate: 0.35, note: 'Ready to show' }, { label: 'Touch-up', rate: 0.25, note: 'A light follow-up' },
+  { label: 'Rough and final', rate: 0.75, note: 'Both visits' }, { label: 'Three-phase', rate: 1.15, note: 'Rough, detailed and touch-up' } ] };
+export const byArea = (rate, area, min) => Math.max(min, Math.round(rate * area));
+
+const DEEP = ['baseboards', 'blinds', 'bathroom'];
+const INCLUDED = { deep: DEEP, luxe: [...DEEP, 'fridge', 'oven'], move: [...DEEP, 'cabinets', 'oven', 'fridge', 'microwave'] };
 export const addonIncluded = (service, id) => (INCLUDED[service] || []).includes(id);
+export const addonHidden = (service, id) => service === 'move' && id === 'linens'; // the home is empty
+export const money = (a) => `$${a.price}${a.unit ? ` a ${a.unit}` : ''}`;
 
 // Scheduling. DRAFT: confirm working days, crew size and arrival times.
 export const SCHEDULE = {
@@ -60,24 +104,43 @@ export const SCHEDULE = {
   ],
 };
 
-const five = (n) => Math.round(n / 5) * 5;
-
-/** Returns { price, recurring, hours, onsite, fullDay } or { custom: true }. */
-export function quote({ service, size, baths = '2', frequency = 'once', addons = [] }) {
-  const rate = RATES[service];
-  const i = SIZES.findIndex((s) => s.id === size);
-  if (!rate || i < 0 || i >= rate.base.length) return { custom: true };
-  const extraBaths = Math.max(0, parseFloat(baths) - 2);
-  const picked = ADDONS.filter((a) => addons.includes(a.id) && !addonIncluded(service, a.id));
-  const extras = picked.reduce((t, a) => t + a.price, 0);
-  const base = rate.base[i] + extraBaths * rate.bath;
-  const off = service === 'standard' ? FREQUENCIES.find((f) => f.id === frequency)?.off || 0 : 0;
-  const hours = rate.hours[i] + extraBaths * 0.5 + picked.reduce((t, a) => t + a.hours, 0);
-  const onsite = hours / SCHEDULE.cleanersPerCrew;
-  return {
-    price: Math.round(base + extras),
-    recurring: off ? five(base * (1 - off)) + extras : null,
-    hours, onsite, fullDay: onsite > SCHEDULE.halfDayHours,
-  };
+/** Add-ons travel as text: "fridge", or "windows:6" when there is a count. Returns clean [{ addon, n }], one per add-on. */
+export function readAddons(list) {
+  const want = new Map((Array.isArray(list) ? list : []).filter((x) => typeof x === 'string').map((x) => x.split(':')));
+  return ADDONS.filter((a) => want.has(a.id)).map((addon) => ({ addon, n: addon.unit ? Math.min(MAX_UNITS, Math.max(1, parseInt(want.get(addon.id), 10) || 1)) : 1 }));
 }
-export const fromPrice = (service) => (RATES[service] ? RATES[service].base[0] : null);
+export const writeAddons = (list) => readAddons(list).map(({ addon, n }) => (addon.unit ? `${addon.id}:${n}` : addon.id));
+export const addonText = ({ addon, n }) => (addon.unit ? `${addon.label}, ${n} ${addon.unit}${n > 1 ? 's' : ''}` : addon.label);
+
+function cheapest(picked) {
+  let best = null;
+  for (let mask = 0; mask < 1 << BUNDLES.length; mask++) {
+    const used = BUNDLES.filter((_, i) => mask & (1 << i)), left = new Map(picked.map(({ addon, n }) => [addon.id, n]));
+    let cost = 0;
+    for (const b of used) { cost += b.price; for (const [id, n] of Object.entries(b.covers)) if (left.has(id)) left.set(id, Math.max(0, left.get(id) - n)); }
+    for (const { addon } of picked) cost += addon.price * left.get(addon.id);
+    if (!best || cost < best.cost) best = { cost, bundles: used.map((b) => b.label) };
+  }
+  return best;
+}
+
+/** Returns { price, recurring, bundles, saved, discount, hours, fullDay } or { custom: true, hours, fullDay }. Before tax. */
+export function quote({ service, size, beds, baths, frequency = 'once', addons = [], discount = 'none' }) {
+  const i = SIZES.findIndex((s) => s.id === size), rate = RATES[service];
+  if (i < 0 || !HOURS[service]) return { custom: true, fullDay: false };
+  const wantBeds = beds === undefined || beds === '' ? SIZES[i].beds : parseInt(beds, 10), wantBaths = Math.floor(baths === undefined || baths === '' ? SIZES[i].baths : parseFloat(baths));
+  const more = (z) => ({ beds: Math.max(0, wantBeds - z.beds), baths: Math.max(0, wantBaths - z.baths) });
+  const picked = readAddons(addons).filter(({ addon: a }) => !addonIncluded(service, a.id) && !addonHidden(service, a.id));
+  const x = more(SIZES[i]);
+  const hours = HOURS[service][i] + x.baths * 0.5 + x.beds * 0.5 + picked.reduce((t, { addon, n }) => t + addon.hours * n, 0);
+  const time = { hours: Math.round(hours * 2) / 2, fullDay: hours / SCHEDULE.cleanersPerCrew > SCHEDULE.halfDayHours };
+  if (!rate || i >= rate.base.length || beds === '6+') return { custom: true, ...time };
+  // Extra rooms never cost more than the next size that already has them.
+  const base = Math.min(...rate.base.slice(i).map((p, k) => { const m = more(SIZES[i + k]); return p + m.beds * EXTRA_BED + m.baths * EXTRA_BATH; }));
+  const { cost: extras, bundles } = cheapest(picked), listed = picked.reduce((t, { addon, n }) => t + addon.price * n, 0);
+  const off = service === 'standard' ? FREQUENCIES.find((f) => f.id === frequency)?.off || 0 : 0;
+  const d = DISCOUNTS.find((y) => y.id === discount) || DISCOUNTS[0], total = base + extras;
+  const less = d.pct ? Math.round(total * d.pct) : d.off && total >= d.min ? d.off : 0;
+  return { price: total - less, base, recurring: off ? Math.round(base * (1 - off)) + extras : null, bundles, saved: listed - extras, discount: less, ...time };
+}
+export const fromPrice = (service) => RATES[service]?.base[0] ?? FROM[service] ?? null;

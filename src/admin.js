@@ -1,4 +1,4 @@
-import { SIZES, FREQUENCIES, ADDONS, SCHEDULE } from './pricing.js';
+import { SIZES, FREQUENCIES, DISCOUNTS, SCHEDULE, readAddons, addonText } from './pricing.js';
 const $ = (s) => document.querySelector(s);
 // Everything a customer typed is added as text, never as HTML.
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter((k) => k !== null && k !== '' && k !== false)); return n; };
@@ -37,8 +37,8 @@ function card(l) {
   } });
   return el('article', { className: 'lead-card' },
     el('div', {}, el('h2', { textContent: l.name }), el('p', {}, el('a', { href: `tel:${l.phone.replace(/\D/g, '')}`, textContent: l.phone }), ' ', el('a', { href: `sms:${l.phone.replace(/\D/g, '')}`, textContent: 'Text' }), l.email ? ' ' : '', l.email && el('a', { href: `mailto:${l.email}`, textContent: l.email }), ` (prefers ${l.contact_pref})`),
-      el('p', { textContent: [l.service, l.size && name(SIZES, l.size), l.baths && `${l.baths} bath`, l.frequency && l.frequency !== 'once' && name(FREQUENCIES, l.frequency), l.estimate ? `$${l.estimate}` : 'needs a quote'].filter(Boolean).join(', ') }),
-      l.addons && el('p', { textContent: `Add-ons: ${l.addons.split(',').map((a) => name(ADDONS, a)).join(', ')}` }), when && el('p', {}, el('strong', { textContent: when })),
+      el('p', { textContent: [l.service, l.size && name(SIZES, l.size), l.beds && (l.beds === '0' ? 'studio' : `${l.beds} bed`), l.baths && `${l.baths} bath`, l.frequency && l.frequency !== 'once' && name(FREQUENCIES, l.frequency), l.estimate ? `$${l.estimate} plus tax` : 'needs a quote'].filter(Boolean).join(', ') }),
+      l.addons && el('p', { textContent: `Add-ons: ${readAddons(l.addons.split(',')).map(addonText).join('; ')}` }), l.discount && l.discount !== 'none' && el('p', { textContent: `Discount to check: ${name(DISCOUNTS, l.discount)}` }), when && el('p', {}, el('strong', { textContent: when })),
       l.slot_conflict ? el('p', { className: 'warn', textContent: 'That time was already taken. Offer another one.' }) : null, l.sync_note && el('p', { className: 'warn', textContent: `Alert or calendar problem: ${l.sync_note}` }),
       (l.address || l.zip) && el('p', { textContent: [l.address, l.city, l.zip].filter(Boolean).join(', ') }), l.message && el('p', { className: 'msg', textContent: l.message }), el('p', { className: 'hint', textContent: `Sent ${new Date(l.created_at).toLocaleString()}${l.source ? `, ${l.source}` : ''}` })),
     el('div', {}, el('label', { htmlFor: status.id, textContent: 'Status' }), status, el('label', { htmlFor: notes.id, textContent: 'Your notes' }), notes, el('div', { className: 'row' }, save), msg));

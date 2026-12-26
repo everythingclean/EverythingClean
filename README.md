@@ -5,7 +5,7 @@ The website, booking form, lead database and owner dashboard for ecleanintx.com.
 - **Website:** plain HTML built by `scripts/build.mjs`. No framework.
 - **Server:** one Cloudflare Worker (`worker/`), which handles bookings, leads and the dashboard.
 - **Database:** Cloudflare D1, named `ecleanintx-leads`. It already exists and has its tables.
-- **Calendar and email alerts:** Google Calendar and Resend. Both stay off until their secrets are set.
+- **Calendar and email alerts:** Google Calendar and Cloudflare Email Sending. Both stay off until their secrets are set.
 
 ## Change something
 
@@ -32,7 +32,7 @@ Push to `main` and Cloudflare rebuilds and deploys the site. A blog post appears
 | Secret | Needed for | Notes |
 |---|---|---|
 | `ADMIN_PASSWORD` | The dashboard at `/admin/` | 12 characters or more. The dashboard stays locked without it. |
-| `RESEND_API_KEY`, `ALERT_EMAIL` | An email for every new lead | Verify `ecleanintx.com` in Resend first. `ALERT_EMAIL` can be a comma-separated list. |
+| `ALERT_EMAIL` | An email with the full details of every new lead | One address, or several with commas. Each one must first be added and verified in Cloudflare under Email Service, Destination addresses. |
 | `GOOGLE_CALENDAR_ID`, `GOOGLE_SA_EMAIL`, `GOOGLE_SA_KEY` | Two-way Google Calendar | See below. |
 | `DEPLOY_HOOK` | Blog posts publishing themselves | In the Worker: Settings, Builds, Deploy Hooks. Create one for `main` and paste its address. |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET` | Spam check on the form | Optional. A hidden field and a rate limit already run. Set both or neither. |

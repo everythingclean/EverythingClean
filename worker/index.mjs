@@ -1,4 +1,4 @@
-import { SIZES, BATHS, FREQUENCIES, ADDONS, SCHEDULE, quote } from '../src/pricing.mjs';
+import { SIZES, BATHS, FREQUENCIES, SCHEDULE, quote, BEDS, DISCOUNTS, readAddons, writeAddons, addonText } from '../src/pricing.mjs';
 import { SERVICES } from '../data/content.mjs';
 import { BIZ } from '../data/business.mjs';
 import { POSTS } from '../data/posts.mjs';
@@ -98,9 +98,9 @@ async function availability(url, env) {
 function readLead(b) {
   const s = (k, max) => (typeof b[k] === 'string' ? b[k].replace(/[\u0000-\u0009\u000b-\u001f]/g, '').trim().slice(0, max) : '');
   const l = { name: s('name', 80), phone: s('phone', 30), email: s('email', 120).toLowerCase(), contact_pref: s('contact_pref', 10), address: s('address', 160),
-    city: s('city', 60), zip: s('zip', 10), service: s('service', 20), frequency: s('frequency', 12), size: s('size', 4), baths: s('baths', 4),
+    city: s('city', 60), zip: s('zip', 10), service: s('service', 20), frequency: s('frequency', 12), size: s('size', 4), beds: s('beds', 4), baths: s('baths', 4), discount: s('discount', 10),
     message: s('message', 1500), date: s('date', 10), arrival: s('arrival', 4), source: s('source', 300), marketing_ok: b.marketing_ok === true ? 1 : 0,
-    addons: Array.isArray(b.addons) ? ADDONS.map((a) => a.id).filter((id) => b.addons.includes(id)) : [] };
+    addons: writeAddons(b.addons) };
   const service = SERVICES.find((x) => x.id === l.service);
   if (l.name.length < 2) return ['Enter your name.', 'name'];
   const digits = l.phone.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
@@ -113,10 +113,13 @@ function readLead(b) {
   if (l.contact_pref === 'email' && !l.email) return ['Add an email address, or choose text or call.', 'email'];
   if (service.group === 'home') {
     if (!SIZES.some((x) => x.id === l.size)) return ['Choose your home size.', 'size'];
-    if (!BATHS.includes(l.baths)) l.baths = '2';
+    const z = SIZES.find((x) => x.id === l.size);
+    if (!BEDS.some((x) => (x.id ?? x) === l.beds)) l.beds = String(z.beds);
+    if (!BATHS.includes(l.baths)) l.baths = String(z.baths);
+    if (!DISCOUNTS.some((x) => x.id === l.discount)) l.discount = 'none';
     if (!FREQUENCIES.some((x) => x.id === l.frequency) || l.service !== 'standard') l.frequency = 'once';
     if ((l.date || l.arrival) && !(isDate(l.date) && SCHEDULE.arrivals.some((a) => a.id === l.arrival))) return ['Choose a day and an arrival time.', 'date'];
-  } else Object.assign(l, { size: '', baths: '', frequency: '', addons: [], date: '', arrival: '' });
+  } else Object.assign(l, { size: '', beds: '', baths: '', discount: '', frequency: '', addons: [], date: '', arrival: '' });
   return l;
 }
 async function createLead(request, env, ctx) {
@@ -135,7 +138,7 @@ async function createLead(request, env, ctx) {
     const day = (await openSlots(env, !!q.fullDay)).find((d) => d.date === l.date);
     if (!day?.open.includes(l.arrival)) lead.slot_conflict = 1;
   }
-  const cols = ['id', 'created_at', 'name', 'phone', 'email', 'contact_pref', 'address', 'city', 'zip', 'service', 'frequency', 'size', 'baths', 'addons', 'message', 'estimate', 'date', 'arrival', 'slot_conflict', 'marketing_ok', 'source'];
+  const cols = ['id', 'created_at', 'name', 'phone', 'email', 'contact_pref', 'address', 'city', 'zip', 'service', 'frequency', 'size', 'beds', 'baths', 'addons', 'discount', 'message', 'estimate', 'date', 'arrival', 'slot_conflict', 'marketing_ok', 'source'];
   const insert = () => env.DB.prepare(`INSERT INTO leads (${cols.join(',')}) VALUES (${cols.map(() => '?').join(',')})`)
     .bind(...cols.map((c) => (c === 'addons' ? l.addons.join(',') : lead[c] === '' || lead[c] === undefined ? null : lead[c])));
   let saved = false;
@@ -160,20 +163,37 @@ async function human(request, env, token) {
     body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token, remoteip: request.headers.get('CF-Connecting-IP') || '' }) });
   return (await r.json()).success === true;
 }
+/** Everything the customer sent, as [label, value] rows. Used in the alert email and the calendar event. */
 function describe(l, service, q) {
-  const arrival = SCHEDULE.arrivals.find((a) => a.id === l.arrival);
+  const arrival = SCHEDULE.arrivals.find((a) => a.id === l.arrival), home = service.group === 'home';
+  const day = l.date && new Date(`${l.date}T12:00:00Z`).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
   return [
-    `${l.name}, ${l.phone}${l.email ? `, ${l.email}` : ''} (prefers ${l.contact_pref})`,
-    `Service: ${service.name}${l.frequency && l.frequency !== 'once' ? `, ${labelOf(FREQUENCIES, l.frequency).toLowerCase()}` : ''}`,
-    l.size && `Home: ${labelOf(SIZES, l.size)}, ${l.baths} baths`,
-    l.addons.length && `Add-ons: ${l.addons.map((a) => labelOf(ADDONS, a)).join(', ')}`,
-    l.estimate ? `Online price: $${l.estimate}${q.recurring ? `, then $${q.recurring} per visit` : ''}` : 'Needs a custom quote',
-    l.date && `Requested: ${l.date}, arrive ${arrival?.label}${l.slot_conflict ? ' (TIME ALREADY TAKEN, offer another)' : ''}${q.fullDay ? ', full day' : ''}`,
-    [l.address, l.city, l.zip].filter(Boolean).join(', '), l.message && `Notes: ${l.message}`,
-  ].filter(Boolean).join('\n');
+    ['Name', l.name], ['Phone', l.phone], ['Email', l.email], ['Best way to reach them', l.contact_pref],
+    ['Address', [l.address, l.city, l.zip].filter(Boolean).join(', ')],
+    ['Service', service.name], ['How often', home && labelOf(FREQUENCIES, l.frequency)],
+    ['Home', home && `${labelOf(SIZES, l.size)}, ${l.beds === '0' ? 'studio' : `${l.beds} bed`}, ${l.baths} bath`],
+    ['Add-ons', readAddons(l.addons).map(addonText).join('; ')],
+    ['Bundles', q.bundles?.length && `${q.bundles.join(', ')} (saves $${q.saved})`],
+    ['Discount to check', l.discount && l.discount !== 'none' && `${labelOf(DISCOUNTS, l.discount)}${q.discount ? `, $${q.discount} off this visit` : ', not applied (under the minimum or needs a quote)'}`],
+    ['Price before tax', l.estimate ? `$${l.estimate}${q.recurring ? `, then $${q.recurring} per visit` : ''}` : 'Needs a custom quote'],
+    ['Requested time', l.date ? `${day}, arrive ${arrival?.label}${q.fullDay ? ', full day' : ''}${l.slot_conflict ? ' (ALREADY TAKEN, offer another time)' : ''}` : 'None picked, agree one with them'],
+    ['Notes', l.message], ['Wants offers by text', l.marketing_ok ? 'Yes' : 'No'], ['Came from', l.source],
+    ['Sent', new Date(l.created_at).toLocaleString('en-US', { timeZone: SCHEDULE.timeZone, dateStyle: 'medium', timeStyle: 'short' })],
+  ].filter(([, v]) => v);
+}
+const escHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const alertsOn = (env) => !!(env.EMAIL && env.ALERT_EMAIL);
+function alertEmail(env, l, service, rows, text) {
+  const tel = `+1${l.phone.replace(/\D/g, '')}`, button = (href, label) => `<a href="${href}" style="display:inline-block;margin:0 8px 8px 0;padding:12px 20px;border-radius:24px;background:#0B3F43;color:#fff;text-decoration:none;font-weight:bold">${label}</a>`;
+  return env.EMAIL.send({
+    from: { email: 'leads@ecleanintx.com', name: BIZ.name }, to: env.ALERT_EMAIL.split(',').map((x) => x.trim()).filter(Boolean), ...(l.email && { replyTo: l.email }),
+    subject: `New lead: ${l.name}, ${service.name}${l.estimate ? `, $${l.estimate}` : ''}`.replace(/[\r\n]/g, ' '),
+    text: `${text}\n\nOpen the dashboard: ${BIZ.site}/admin/`,
+    html: `<div style="font-family:Arial,sans-serif;color:#0B3F43;max-width:600px"><h1 style="font-size:22px">New lead from ${escHtml(l.name)}</h1><p>${button(`tel:${tel}`, 'Call')}${button(`sms:${tel}`, 'Text')}${button(`${BIZ.site}/admin/`, 'Open dashboard')}</p><table style="border-collapse:collapse;width:100%;font-size:16px">${rows.map(([k, v]) => `<tr><th align="left" valign="top" style="padding:10px 14px 10px 0;border-bottom:1px solid #CFE6E3;white-space:nowrap">${k}</th><td style="padding:10px 0;border-bottom:1px solid #CFE6E3">${escHtml(v).replace(/\n/g, '<br>')}</td></tr>`).join('')}</table></div>`,
+  });
 }
 async function afterLead(env, l, service, q, held) {
-  const problems = [], text = describe(l, service, q);
+  const problems = [], rows = describe(l, service, q), text = rows.map(([k, v]) => `${k}: ${v}`).join('\n');
   if (held && calendarOn(env)) {
     const a = SCHEDULE.arrivals.find((x) => x.id === l.arrival);
     try {
@@ -182,14 +202,8 @@ async function afterLead(env, l, service, q, held) {
       await env.DB.prepare('UPDATE leads SET event_id = ? WHERE id = ?').bind(id, l.id).run();
     } catch (e) { problems.push(e.message); }
   }
-  if (env.RESEND_API_KEY && env.ALERT_EMAIL) {
-    try {
-      const r = await fetch('https://api.resend.com/emails', { method: 'POST', signal: AbortSignal.timeout(8000),
-        headers: { Authorization: `Bearer ${env.RESEND_API_KEY}`, 'Content-Type': 'application/json', 'Idempotency-Key': l.id },
-        body: JSON.stringify({ from: env.ALERT_FROM || 'Everything Clean in Texas <leads@ecleanintx.com>', to: env.ALERT_EMAIL.split(',').map((x) => x.trim()),
-          ...(l.email && { reply_to: l.email }), subject: `New request: ${l.name}, ${service.name}`.replace(/[\r\n]/g, ' '), text: `${text}\n\nOpen the dashboard: ${BIZ.site}/admin/` }) });
-      if (!r.ok) throw new Error(`Alert email ${r.status}`);
-    } catch (e) { problems.push(e.message); }
+  if (alertsOn(env)) {
+    try { await alertEmail(env, l, service, rows, text); } catch (e) { problems.push(`Alert email: ${e.code || e.message}`); }
   }
   if (problems.length) {
     console.error(JSON.stringify({ event: 'follow_up_failed', id: l.id, problems }));
@@ -223,11 +237,11 @@ async function admin(request, env, ctx, url) {
   const path = url.pathname.slice('/api/admin'.length), m = request.method;
   if (m === 'GET' && path === '/leads') {
     const { results } = await env.DB.prepare('SELECT * FROM leads ORDER BY created_at DESC LIMIT 500').all();
-    return json({ ok: true, leads: results, calendar: calendarOn(env), email: !!(env.RESEND_API_KEY && env.ALERT_EMAIL) });
+    return json({ ok: true, leads: results, calendar: calendarOn(env), email: alertsOn(env) });
   }
   if (m === 'GET' && path === '/leads.csv') {
     const { results } = await env.DB.prepare('SELECT * FROM leads ORDER BY created_at DESC').all();
-    const cols = ['created_at', 'status', 'name', 'phone', 'email', 'service', 'frequency', 'size', 'baths', 'addons', 'estimate', 'date', 'arrival', 'address', 'city', 'zip', 'message', 'notes', 'marketing_ok', 'source'];
+    const cols = ['created_at', 'status', 'name', 'phone', 'email', 'service', 'frequency', 'size', 'beds', 'baths', 'addons', 'discount', 'estimate', 'date', 'arrival', 'address', 'city', 'zip', 'message', 'notes', 'marketing_ok', 'source'];
     // A leading apostrophe stops a spreadsheet from running text that starts like a formula.
     const cell = (v) => { v = String(v ?? ''); if (/^[=+\-@\t\r]/.test(v)) v = `'${v}`; return `"${v.replace(/"/g, '""')}"`; };
     return new Response([cols.join(','), ...results.map((r) => cols.map((c) => cell(r[c])).join(','))].join('\r\n'), { headers: {

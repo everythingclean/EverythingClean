@@ -1,4 +1,4 @@
-import { quote, SCHEDULE, SIZES, FREQUENCIES, ADDONS, addonIncluded } from './pricing.js';
+import { quote, SCHEDULE, SIZES, FREQUENCIES, DISCOUNTS, addonIncluded, addonHidden, readAddons, writeAddons, addonText } from './pricing.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const PHONE = '682-438-3582';
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
@@ -23,7 +23,7 @@ if (pad) {
   const run = () => {
     const f = new FormData(pad), q = quote({ service: 'standard', size: f.get('size'), addons: f.getAll('addons') });
     $('#pad-price').textContent = q.custom ? 'Custom' : `$${q.price}`;
-    $('#pad-note').textContent = q.custom ? 'quote for a home this size' : 'one-time standard clean';
+    $('#pad-note').textContent = q.custom ? 'quote for a home this size' : 'one-time standard clean, plus tax';
   };
   pad.addEventListener('change', run); run();
 }
@@ -34,31 +34,39 @@ if (form) booking();
 function booking() {
   const p = new URLSearchParams(location.search), service = $('#service');
   const set = (n, v) => { const s = $(`#${n}`); if (v && [...s.options].some((o) => o.value === v)) s.value = v; };
-  ['service', 'size', 'baths'].forEach((k) => set(k, p.get(k)));
+  ['service', 'size'].forEach((k) => set(k, p.get(k)));
+  // Bedrooms and bathrooms follow the home size until the customer changes them.
+  const fit = () => { const z = SIZES.find((x) => x.id === $('#size').value); ['beds', 'baths'].forEach((k) => { if (!$(`#${k}`).dataset.own) $(`#${k}`).value = z.id === 's8' && k === 'beds' ? '6+' : String(z[k]); }); };
+  ['beds', 'baths'].forEach((k) => { if (p.get(k)) { set(k, p.get(k)); $(`#${k}`).dataset.own = 1; } }); fit();
   const extras = p.getAll('addons').flatMap((x) => x.split(','));
-  $$('[name=addons]', form).forEach((i) => { i.checked = extras.includes(i.value); });
+  $$('[name=addons]', form).forEach((i) => { const x = readAddons(extras).find((y) => y.addon.id === i.value); i.checked = !!x; if (x?.addon.unit) $(`#n-${i.value}`).value = x.n; });
   $$('[name=frequency]', form).forEach((i) => { if (i.value === p.get('frequency')) i.checked = true; });
 
   let days = [], shown = 14, wantFull = null, seq = 0, widget = null;
   const isHome = () => service.selectedOptions[0].hasAttribute('data-home');
-  const state = () => { const f = new FormData(form); return { service: f.get('service'), size: f.get('size'), baths: f.get('baths'), frequency: f.get('frequency') || 'once', addons: f.getAll('addons').filter((a) => !addonIncluded(f.get('service'), a)) }; };
+  const state = () => { const f = new FormData(form); return { service: f.get('service'), size: f.get('size'), beds: f.get('beds'), baths: f.get('baths'), frequency: f.get('frequency') || 'once', discount: f.get('discount') || 'none',
+    addons: writeAddons(f.getAll('addons').map((a) => ($(`#n-${a}`) ? `${a}:${$(`#n-${a}`).value}` : a))).filter((a) => { const id = a.split(':')[0]; return !addonIncluded(f.get('service'), id) && !addonHidden(f.get('service'), id); }) }; };
   const nice = (d, o) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', ...o }).format(new Date(`${d}T00:00:00Z`));
 
   function render() {
     const s = state(), home = isHome(), q = home ? quote(s) : { custom: true };
     $$('[data-only]', form).forEach((n) => { n.hidden = n.dataset.only === 'home' ? !home : s.service !== n.dataset.only; });
     $$('[name=addons]', form).forEach((i) => {
-      const inc = addonIncluded(s.service, i.value), l = i.closest('label'), price = ADDONS.find((a) => a.id === i.value).price;
-      l.classList.toggle('in', inc); i.disabled = inc; $('.p', l).textContent = inc ? 'Included' : `+$${price}`;
+      const inc = addonIncluded(s.service, i.value), l = i.closest('label'), row = i.closest('.ad'), many = $('.many', row), price = $('.p', l);
+      row.hidden = addonHidden(s.service, i.value); price.dataset.p ||= price.textContent;
+      l.classList.toggle('in', inc); i.disabled = inc; price.textContent = inc ? 'Included' : price.dataset.p; if (many) many.hidden = inc || !i.checked;
     });
-    const rows = [[service.selectedOptions[0].textContent, home && !q.custom ? `$${quote({ ...s, addons: [] }).price}` : '']];
-    if (home) { rows.push([label(SIZES, s.size), `${s.baths} bath`]); s.addons.forEach((a) => rows.push([label(ADDONS, a), `$${ADDONS.find((x) => x.id === a).price}`])); }
+    const rows = [[service.selectedOptions[0].textContent, home && !q.custom ? `$${q.base}` : '']];
+    if (home) { rows.push([label(SIZES, s.size), `${s.beds === '0' ? 'studio' : `${s.beds} bed`}, ${s.baths} bath`]); readAddons(s.addons).forEach((x) => rows.push([addonText(x), `$${x.addon.price * x.n}`]));
+      if (q.saved) rows.push([`${q.bundles.join(' and ')} savings`, `-$${q.saved}`]);
+      if (q.discount) rows.push([label(DISCOUNTS, s.discount), `-$${q.discount}`]); }
     const d = $('[name=date]:checked', form), a = $('[name=arrival]:checked', form);
     if (home && d) rows.push([nice(d.value, { weekday: 'short', month: 'short', day: 'numeric' }), a ? SCHEDULE.arrivals.find((x) => x.id === a.value).label : 'pick a time']);
     $('#t-list').replaceChildren(...rows.map(([x, y]) => el('li', {}, el('span', { textContent: x }), el('span', { textContent: y }))));
     $('#t-price').textContent = q.custom ? 'Custom quote' : `$${q.price}`;
-    $('#t-note').textContent = q.custom ? (home ? 'Homes this size get a price from us directly, usually after a quick call.' : 'We will set up a short walk-through and send one written price.')
-      : (q.recurring ? `First visit. Then $${q.recurring} a visit, ${label(FREQUENCIES, s.frequency).toLowerCase()}. ` : 'Flat price for the visit. ') + (q.fullDay ? 'This one needs a full day, so it starts in the morning.' : `About ${q.hours} hours of work off your plate.`);
+    const d20 = DISCOUNTS.find((x) => x.id === s.discount);
+    $('#t-note').textContent = q.custom ? (home ? 'We price this one for your home. Send your request and we will reply with one price.' : 'We will set up a short walk-through and send one written price.')
+      : (q.recurring ? `First visit, plus sales tax. Then $${q.recurring} a visit, ${label(FREQUENCIES, s.frequency).toLowerCase()}. ` : 'Flat price for the visit, plus sales tax. ') + (d20?.min && !q.discount ? `The $${d20.off} discount starts at $${d20.min}. ` : '') + (q.fullDay ? 'This one needs a full day, so it starts in the morning.' : `About ${q.hours} hours of work off your plate.`);
     if (home && q.fullDay !== wantFull) { wantFull = q.fullDay; loadDays(s); }
   }
   async function loadDays(s) {
@@ -85,7 +93,7 @@ function booking() {
       : []));
   }
   $('#more').onclick = () => { shown += 14; drawDays(); };
-  form.addEventListener('change', (e) => { if (e.target.name === 'date') drawArrivals(); showError(); render(); });
+  form.addEventListener('change', (e) => { if (e.target.name === 'date') drawArrivals(); if (e.target.id === 'beds' || e.target.id === 'baths') e.target.dataset.own = 1; if (e.target.id === 'size') { delete $('#beds').dataset.own; delete $('#baths').dataset.own; fit(); } showError(); render(); });
 
   function showError(text, name) {
     $$('.err', form).forEach((n) => { n.hidden = true; }); $$('[aria-invalid]', form).forEach((n) => { n.removeAttribute('aria-invalid'); n.removeAttribute('aria-describedby'); });

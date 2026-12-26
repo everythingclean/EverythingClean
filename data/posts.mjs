@@ -1,7 +1,7 @@
 // Blog posts. A post appears on the first build on or after its date.
 // Blocks: ['h', heading], ['p', text], ['ul', [items]].
 import { quote } from '../src/pricing.mjs';
-const P = (frequency) => { const q = quote({ service: 'standard', size: 's3', frequency }); return q.recurring || q.price; };
+const P = (frequency) => { const q = quote({ service: 'standard', size: 's5', frequency }); return q.recurring || q.price; };
 export const POSTS = [
   { date: '2027-01-05', slug: 'lewisville-move-out-cleaning-checklist', city: 'lewisville', page: 'move-out-cleaning', title: 'Lewisville Move-Out Cleaning Checklist: Getting Your Deposit Back',
     desc: 'A room-by-room move-out checklist for Lewisville renters, what Texas law says about deposits, and what to photograph before you hand over the keys.',
@@ -20,8 +20,8 @@ export const POSTS = [
     blocks: [
       ['p', 'In a big house, “deep clean” can mean almost anything. Here is what it means when we do one, so you can compare it with any quote you get.'],
       ['h', 'What is included'], ['ul', ['Everything in a standard clean: kitchen, bathrooms, dusting, floors, trash.', 'Ceiling fans, light fixtures, vents and the tops of door frames.', 'Baseboards wiped by hand, along with blinds and window sills.', 'Soap scum and hard-water buildup in showers.', 'Kitchen cabinet fronts.']],
-      ['h', 'What costs extra'], ['p', 'Inside the oven, inside the fridge, inside cabinets and inside windows are add-ons. Not everyone needs them, so we would rather you choose than pay for them by default.'],
-      ['h', 'Where the time goes'], ['p', 'We plan about nine and a half cleaner-hours for a home around 3,000 square feet with two bathrooms, and half an hour more for each extra bathroom. With two cleaners, that is most of a day. Stairs, glass showers and high ceilings are what make a large home slower, more than the square footage.'],
+      ['h', 'What costs extra'], ['p', 'Inside the oven, fridge, microwave, cabinets and windows are add-ons. Not everyone needs them, so we would rather you choose than pay for them by default.'],
+      ['h', 'Where the time goes'], ['p', 'We plan about eight and a half cleaner-hours for a home around 3,000 square feet with three bathrooms, and half an hour more for each extra bathroom. With two cleaners, that is most of a day. Stairs, glass showers and high ceilings are what make a large home slower, more than the square footage.'],
       ['h', 'How to get ready'], ['ul', ['Clear toys and clothes from the floor. You do not need to clean first.', 'Move small breakables you would rather nobody touched.', 'Tell us about marble, travertine or unsealed wood.', 'Decide where the dog will be.']],
       ['h', 'After the deep clean'], ['p', 'If you already keep up with the house, one or two deep cleans a year is enough. If you do not, and nobody could blame you, follow it with a visit every two weeks. It costs less per visit, and you will not be back where you started by spring.'],
     ] },
@@ -73,7 +73,7 @@ export const POSTS = [
       ['h', 'Weekly'], ['p', 'Best with small kids, more than one pet, or people working from home all day. The house never gets far from clean, so you mostly stop thinking about it.'],
       ['h', 'Every two weeks'], ['p', 'Where most homes should start. Bathrooms and floors are handled before they bother you. You do dishes, counters and a quick vacuum in between.'],
       ['h', 'Every four weeks'], ['p', 'Works for one or two tidy adults who keep up on their own and want the bigger jobs done. If the bathrooms bother you by week three, move up.'],
-      ['h', 'What it costs'], ['p', `For a home between 1,500 and 1,999 square feet with two bathrooms, our plan prices are $${P('weekly')} a visit weekly, $${P('biweekly')} every two weeks and $${P('monthly')} every four weeks. The first visit is $${P('once')}. Weekly costs the least per visit and the most per month, so do not buy more than you need.`],
+      ['h', 'What it costs'], ['p', `For a home between 1,501 and 2,000 square feet with three bedrooms and two bathrooms, our plan prices before tax are $${P('weekly')} a visit weekly, $${P('biweekly')} every two weeks and $${P('monthly')} every four weeks. The first visit is $${P('once')}. Weekly costs the least per visit and the most per month, so do not buy more than you need.`],
       ['h', 'How to tell you chose wrong'], ['ul', ['You clean before the cleaners come. Go more often.', 'You cannot tell they were there. Go less often, or swap in add-ons.', 'One room is always the problem. Keep the schedule and ask for more time in that room.']],
       ['p', 'Try one for two months, then adjust. A text is all it takes.'],
     ] },
