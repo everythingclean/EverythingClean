@@ -1,9 +1,11 @@
 import { SIZES, BATHS, FREQUENCIES, ADDONS, SCHEDULE, quote } from '../src/pricing.mjs';
 import { SERVICES } from '../data/content.mjs';
 import { BIZ } from '../data/business.mjs';
+import { POSTS } from '../data/posts.mjs';
 import { today, addDays, isDate, toUtc, openDates } from './time.mjs';
 import { calendarOn, busyTimes, addEvent, renameEvent, removeEvent } from './google.mjs';
 
+const CRON_PUBLISH = '0 13 * * *'; // must match the first cron in wrangler.jsonc
 const STATUSES = ['new', 'contacted', 'booked', 'done', 'lost'];
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), { status, headers: {
   'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', ...headers } });
@@ -33,6 +35,21 @@ export default {
       console.error(JSON.stringify({ event: 'error', path: url.pathname, message: String(e?.message || e) }));
       return fail(500, `Something went wrong on our side. Please call or text ${BIZ.phone}.`);
     }
+  },
+  /** On a day a blog post is due: the first run rebuilds the site, the second tells Bing and others about the new pages. */
+  async scheduled(event, env) {
+    if (!POSTS.some((p) => p.date === today(new Date(event.scheduledTime)))) return;
+    if (event.cron === CRON_PUBLISH) {
+      if (!env.DEPLOY_HOOK) return log('publish_skipped', { reason: 'DEPLOY_HOOK is not set' });
+      const r = await fetch(env.DEPLOY_HOOK, { method: 'POST', signal: AbortSignal.timeout(10000) });
+      if (!r.ok) throw new Error(`Deploy hook ${r.status}`);
+      return log('publish_started');
+    }
+    const map = await (await env.ASSETS.fetch(`${BIZ.site}/sitemap.xml`)).text();
+    const r = await fetch('https://api.indexnow.org/indexnow', { method: 'POST', signal: AbortSignal.timeout(10000), headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ host: new URL(BIZ.site).host, key: BIZ.indexNow, urlList: [...map.matchAll(/<loc>([^<]+)/g)].map((m) => m[1]) }) });
+    if (!r.ok) throw new Error(`IndexNow ${r.status}`);
+    log('indexnow_sent');
   },
 };
 

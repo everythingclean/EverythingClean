@@ -26,7 +26,7 @@ main>section.wrap{padding-block:clamp(48px,7vw,88px)}main>section.wrap.page,main
 .bar{display:none}@media(max-width:700px){.bar{position:sticky;bottom:0;z-index:9;display:flex;gap:10px;align-items:center;padding:10px 20px calc(10px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}.bar a{flex:1;text-align:center;font-weight:600}.booking .bar{display:none}.logo svg{height:44px}}
 /* hero: a fridge door with the list on it */
 .hero{background:var(--egg);overflow:hidden}.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,540px);gap:clamp(28px,5vw,72px)}
-.say{align-self:center;padding-block:56px}.say h1{font-size:clamp(3.2rem,7.6vw,6.2rem);line-height:.96}.say p{font-size:clamp(1.1rem,1.6vw,1.3rem);line-height:1.5;margin:26px 0 0;max-width:34ch}.say .where{font-weight:600;font-size:1.0625rem}.say .row{margin-top:28px}
+.say{align-self:center;padding-block:56px}.say h1{font-size:clamp(3.2rem,7.6vw,6.2rem);line-height:.96}.say h1 span{display:block;margin-top:22px;font:600 clamp(1.15rem,1.7vw,1.4rem)/1.3 Figtree,sans-serif;letter-spacing:0}.say p{font-size:clamp(1.1rem,1.6vw,1.3rem);line-height:1.5;margin:18px 0 0;max-width:34ch}.say .where{font-weight:600;font-size:1.0625rem}.say .row{margin-top:28px}
 .fridge{position:relative;margin-top:32px;padding:44px 78px 44px 48px;background:#9FE4DE;border:3px solid #6CC6BF;border-bottom:0;border-radius:56px 56px 0 0;box-shadow:inset 10px 10px 0 #B4ECE7}
 .handle{position:absolute;right:26px;top:90px;width:18px;height:210px;border-radius:9px;background:#fff;border:3px solid #6CC6BF}
 .pad{position:relative;background:#fff;padding:32px 28px 22px;border-radius:4px;rotate:-1.4deg;box-shadow:0 14px 0 -6px rgb(11 63 67/.14)}

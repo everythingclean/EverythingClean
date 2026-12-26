@@ -8,6 +8,8 @@ export const BIZ = {
   phone: '682-438-3582',
   tel: '+16824383582',
   site: 'https://ecleanintx.com',
+  updated: '2026-12-26', // change when page content changes; goes in the sitemap
+  indexNow: '7c1e4b9a62d84f0fa3b5d90e6f217c48', // public by design: proves to Bing and others that we own the site
 
   // PLACEHOLDER: set the city (and street, if customers visit) to turn on address details for Google.
   address: { street: '', city: '', state: 'TX', zip: '' },

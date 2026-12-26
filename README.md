@@ -20,7 +20,7 @@ The website, booking form, lead database and owner dashboard for ecleanintx.com.
 | Look | `src/site.css` |
 | Logo | `scripts/make-logo.py`, files in `brand/logo/` |
 
-Push to `main` and Cloudflare rebuilds and deploys the site. A blog post appears on the first deploy on or after its date.
+Push to `main` and Cloudflare rebuilds and deploys the site. A blog post appears on the first build on or after its date. With `DEPLOY_HOOK` set, that happens by itself at about 7 AM.
 
 ## First setup
 
@@ -34,6 +34,7 @@ Push to `main` and Cloudflare rebuilds and deploys the site. A blog post appears
 | `ADMIN_PASSWORD` | The dashboard at `/admin/` | 12 characters or more. The dashboard stays locked without it. |
 | `RESEND_API_KEY`, `ALERT_EMAIL` | An email for every new lead | Verify `ecleanintx.com` in Resend first. `ALERT_EMAIL` can be a comma-separated list. |
 | `GOOGLE_CALENDAR_ID`, `GOOGLE_SA_EMAIL`, `GOOGLE_SA_KEY` | Two-way Google Calendar | See below. |
+| `DEPLOY_HOOK` | Blog posts publishing themselves | In the Worker: Settings, Builds, Deploy Hooks. Create one for `main` and paste its address. |
 | `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET` | Spam check on the form | Optional. A hidden field and a rate limit already run. Set both or neither. |
 
 ### Google Calendar

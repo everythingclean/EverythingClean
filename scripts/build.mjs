@@ -46,6 +46,8 @@ const org = {
   '@type': BIZ.address.city ? 'LocalBusiness' : 'Organization', '@id': `${BIZ.site}/#business`, name: BIZ.name, legalName: BIZ.legalName, url: BIZ.site,
   telephone: BIZ.tel, logo: `${BIZ.site}/img/mark-512.png`, image: `${BIZ.site}/img/og.png`, founder: { '@type': 'Person', name: BIZ.owner },
   areaServed: CITIES.map((c) => ({ '@type': 'City', name: `${c.name}, TX` })),
+  contactPoint: { '@type': 'ContactPoint', telephone: BIZ.tel, contactType: 'customer service', areaServed: 'US-TX', availableLanguage: 'English' },
+  hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Cleaning services', itemListElement: SERVICES.map((s) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.name, url: BIZ.site + url(s) }, ...(fromPrice(s.id) && { priceSpecification: { '@type': 'PriceSpecification', priceCurrency: 'USD', minPrice: fromPrice(s.id) } }) })) },
   ...(BIZ.address.city && { address: { '@type': 'PostalAddress', streetAddress: BIZ.address.street || undefined, addressLocality: BIZ.address.city, addressRegion: 'TX', postalCode: BIZ.address.zip || undefined, addressCountry: 'US' }, priceRange: '$$',
     openingHoursSpecification: BIZ.hours.map((h) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: h.days, opens: h.opens, closes: h.closes })) }),
   ...(Object.values(BIZ.social).some(Boolean) && { sameAs: Object.values(BIZ.social).filter(Boolean) }),
@@ -63,9 +65,9 @@ function add({ path, title, desc, body, trail, schema = [], cls = '', noindex = 
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 ${BIZ.googleVerify ? `<meta name="google-site-verification" content="${BIZ.googleVerify}">\n` : ''}${BIZ.ga4 ? `<meta name="ga4" content="${BIZ.ga4}">\n` : ''}${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${BIZ.site}${path}">`}
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:type" content="website"><meta property="og:url" content="${BIZ.site}${path}"><meta property="og:image" content="${BIZ.site}/img/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:type" content="${path.startsWith('/blog/') && path !== '/blog/' ? 'article' : 'website'}"><meta property="og:site_name" content="${BIZ.name}"><meta property="og:url" content="${BIZ.site}${path}"><meta property="og:image" content="${BIZ.site}/img/og.png"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#86DAD3">
-<link rel="icon" href="/img/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/img/mark-512.png">
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/img/icon.svg" type="image/svg+xml"><link rel="manifest" href="/site.webmanifest">${posts.length ? `<link rel="alternate" type="application/rss+xml" title="${BIZ.name} blog" href="/blog/feed.xml">` : ''}<link rel="apple-touch-icon" href="/img/mark-512.png">
 <link rel="preload" href="/fonts/young-serif.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/site.css">
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')}</script>
@@ -106,7 +108,7 @@ add({
   schema: [{ '@type': 'WebSite', url: BIZ.site, name: BIZ.name, publisher: { '@id': `${BIZ.site}/#business` } }],
   body: `
 <section class="hero"><div class="wrap">
-<div class="say"><h1>Hand us the list.</h1><p>You run the meetings, the school run and the group chat. We will take the bathrooms, the floors and the oven nobody has opened since spring.</p><p class="where">House cleaning in Lewisville and across DFW</p><div class="row">${book()}${callText}</div>${proofLine.length ? `<p class="where">${proofLine.join('. ')}.</p>` : ''}</div>
+<div class="say"><h1>Hand us the list. <span>House cleaning in Lewisville and across DFW</span></h1><p>You run the meetings, the school run and the group chat. We will take the bathrooms, the floors and the oven nobody has opened since spring.</p><div class="row">${book()}${callText}</div>${proofLine.length ? `<p class="where">${proofLine.join('. ')}.</p>` : ''}</div>
 <div class="fridge"><span class="handle" aria-hidden="true"></span>
 <form class="pad" id="pad" action="/book/" method="get"><span class="magnet">${MARK('#86DAD3', '#0B3F43')}</span>
 <h2>The list</h2><input type="hidden" name="service" value="standard">
@@ -153,7 +155,7 @@ for (const s of SERVICES) {
     path: url(s), title: `${s.title} | ${BIZ.name}`, desc: `${s.line} ${home ? `${from(s)}, priced online.` : 'One written price after a walk-through.'}`.slice(0, 160),
     trail: [['Home', '/'], ['Services', '/services/'], [s.name]],
     schema: [{ '@type': 'Service', name: s.name, serviceType: s.name, description: s.line, url: BIZ.site + url(s), provider: { '@id': `${BIZ.site}/#business` }, areaServed: org.areaServed, ...(home && { offers: { '@type': 'Offer', priceCurrency: 'USD', priceSpecification: { '@type': 'PriceSpecification', priceCurrency: 'USD', minPrice: fromPrice(s.id) } } }) }, faqSchema(s.faqs)],
-    body: `<section class="wrap split"><div><h1>${s.name}</h1><p class="lead">${s.lead}</p><p>${s.line}</p><p class="from">${from(s)}</p><div class="row">${book(`?service=${s.id}`, home ? 'See my price' : 'Ask for a walk-through')}${callText}</div></div><div class="art">${ART[s.art]}</div></section>
+    body: `<section class="wrap split"><div><h1>${s.name} in DFW</h1><p class="lead">${s.lead}</p><p>${s.line}</p><p class="from">${from(s)}</p><div class="row">${book(`?service=${s.id}`, home ? 'See my price' : 'Ask for a walk-through')}${callText}</div></div><div class="art">${ART[s.art]}</div></section>
 <section class="wrap narrow"><h2>Good for</h2><ul class="ticks">${map(s.good, (g) => `<li>${g}</li>`)}</ul></section>
 ${col ? `<section class="wrap"><h2>What is covered</h2>${checklist(col)}</section>` : `<section class="wrap narrow"><h2>What is covered</h2><ul class="ticks">${map(tasks, (t) => `<li>${t}</li>`)}</ul></section>`}
 ${home ? `<section class="wrap"><h2>Prices by home size</h2><div class="scroll" tabindex="0" role="region" aria-label="Prices"><table class="price"><thead><tr><th scope="col">Home size</th><th scope="col">Price</th><th scope="col">Work involved</th></tr></thead><tbody>${map(SIZES, (z, i) => `<tr><th scope="row">${z.label}</th><td>${RATES[s.id].base[i] ? `$${RATES[s.id].base[i]}` : 'Custom quote'}</td><td>${RATES[s.id].hours[i] ? `About ${RATES[s.id].hours[i]} cleaner-hours` : 'We will confirm'}</td></tr>`)}</tbody></table></div><p class="note">Covers up to two bathrooms. Each extra bathroom adds $${RATES[s.id].bath}.</p></section>
@@ -212,7 +214,7 @@ const planFaq = [['Is there a contract?', 'No. Change, skip or stop any time wit
 add({
   path: '/services/recurring-cleaning/', title: 'Weekly and Biweekly House Cleaning in DFW | Everything Clean in Texas', desc: 'Weekly, two-week and four-week house cleaning plans in DFW with up to 20% off. No contract. See your price online.',
   trail: [['Home', '/'], ['Services', '/services/'], ['Recurring cleaning']], schema: [faqSchema(planFaq)],
-  body: `<section class="wrap split"><div><h1>Recurring cleaning</h1><p class="lead">Take it off the list once, and it stays off.</p><p>Pick a rhythm and keep the same day. Your price drops from the second visit, and there is no contract holding you to it.</p><div class="row">${book('?service=standard&frequency=biweekly')}${callText}</div></div><div class="art">${ART.sofa}</div></section>
+  body: `<section class="wrap split"><div><h1>Recurring house cleaning in DFW</h1><p class="lead">Take it off the list once, and it stays off.</p><p>Pick a rhythm and keep the same day. Your price drops from the second visit, and there is no contract holding you to it.</p><div class="row">${book('?service=standard&frequency=biweekly')}${callText}</div></div><div class="art">${ART.sofa}</div></section>
 <section class="wrap narrow"><h2>Which one fits?</h2><ul class="ticks"><li><strong>Every week, 20% off:</strong> kids, pets, or a house that is always full.</li><li><strong>Every 2 weeks, 15% off:</strong> a good place to start for most homes.</li><li><strong>Every 4 weeks, 10% off:</strong> you keep up, and want the big jobs done.</li></ul></section>
 <section class="wrap"><h2>Plan prices per visit</h2>${priceTable('standard', true)}</section><section class="wrap"><h2>What is covered</h2>${checklist(1)}</section>
 <section class="wrap narrow"><h2>Common questions</h2>${faqList(planFaq)}<h2>Plans by city</h2><ul class="cities">${map(CITIES.flatMap((c) => c.pages.filter((x) => x.freq).map((x) => [c, x])), ([c, x]) => `<li><a href="${subUrl(c, x)}">${c.name}</a></li>`)}</ul></section>${closing(undefined, '?service=standard&frequency=biweekly')}` });
@@ -281,15 +283,45 @@ for (const f of ['app', 'admin']) await put(`js/${f}.js`, await readFile(join(ro
 await put('img/icon.svg', await readFile(join(root, 'brand/logo/mark-egg.svg'), 'utf8'));
 for (const n of ['egg', 'ink']) await put(`img/pattern-${n}.svg`, await readFile(join(root, `brand/pattern-${n}.svg`), 'utf8'));
 const live = pages.filter((p) => !p.noindex);
-await put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${map(live, (p) => `<url><loc>${BIZ.site}${p.path}</loc></url>\n`)}</urlset>\n`);
-await put('robots.txt', `User-agent: *\nDisallow: /admin/\nDisallow: /api/\n\nSitemap: ${BIZ.site}/sitemap.xml\n`);
-await put('llms.txt', `# ${BIZ.name}\n\n> Owner-run home and office cleaning in Dallas-Fort Worth. Call or text ${BIZ.phone}.\n\n${map(live, (p) => `- [${p.title.split(' | ')[0]}](${BIZ.site}${p.path}): ${p.desc}\n`)}`);
+await put('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${map(live, (p) => `<url><loc>${BIZ.site}${p.path}</loc><lastmod>${posts.find((x) => postUrl(x) === p.path)?.date || (p.path === '/blog/' && posts[0].date) || BIZ.updated}</lastmod></url>\n`)}</urlset>\n`);
+await put('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\n\nSitemap: ${BIZ.site}/sitemap.xml\n`);
+await put(`${BIZ.indexNow}.txt`, BIZ.indexNow);
+await put('site.webmanifest', JSON.stringify({ name: BIZ.name, short_name: 'Everything Clean', start_url: '/', display: 'browser', background_color: '#86DAD3', theme_color: '#86DAD3', icons: [{ src: '/img/mark-512.png', sizes: '512x512', type: 'image/png' }] }));
+if (posts.length) await put('blog/feed.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>${BIZ.name}</title><link>${BIZ.site}/blog/</link><description>Cleaning guides for DFW homes</description>${map(posts, (p) => `<item><title>${esc(p.title)}</title><link>${BIZ.site}${postUrl(p)}</link><guid>${BIZ.site}${postUrl(p)}</guid><pubDate>${new Date(`${p.date}T12:00:00Z`).toUTCString()}</pubDate><description>${esc(p.desc)}</description></item>`)}</channel></rss>`);
+
+/* Plain-text versions for AI assistants. Built from the same data as the pages, so the facts always match. */
+const L = (n, u, d) => `- [${n}](${BIZ.site}${u}): ${d}\n`;
+const facts = `- Business: ${BIZ.name} (legal name ${BIZ.legalName})
+- Owner: ${BIZ.owner}
+- Phone, call or text: ${BIZ.phone}
+- Website: ${BIZ.site}
+- Book online: ${BIZ.site}/book/
+- Hours: ${BIZ.hoursText}
+- Main cities: ${CITIES.map((c) => `${c.name}, TX`).join('; ')}
+- Pricing: one flat price per visit, shown before booking. Standard cleaning from $${fromPrice('standard')}, deep from $${fromPrice('deep')}, move-in or move-out from $${fromPrice('move')}.
+- Plans: ${FREQUENCIES.slice(1).map((f) => `${f.label.toLowerCase()} ${f.off * 100}% off`).join(', ')}, starting with the second visit. No contract.
+- Payment: after the clean. No card is needed to request a booking.
+`;
+const intro = `# ${BIZ.name}\n\n> Owner-run house and office cleaning company in Dallas-Fort Worth, Texas, starting around Lewisville Lake. Customers see a flat price online and hold a time in about two minutes.\n\n${facts}\n`;
+await put('llms.txt', `${intro}## Services\n\n${map(SERVICES, (s) => L(s.name, url(s), `${s.line}${fromPrice(s.id) ? ` From $${fromPrice(s.id)}.` : ' Quoted after a walk-through.'}`))}${L('Recurring cleaning', '/services/recurring-cleaning/', 'Weekly, two-week and four-week plans.')}
+## Prices and booking\n\n${L('Pricing', '/pricing/', 'Prices by home size for every home service.')}${L('Add-ons', '/add-ons/', 'Set prices for the oven, fridge, laundry, windows and more.')}${L('Book', '/book/', 'Price builder and calendar.')}${L('Questions', '/faq/', 'Payment, pets, supplies, changes and fixes.')}
+## Service areas\n\n${map(CITIES, (c) => L(`House cleaning in ${c.name}`, cityUrl(c), c.line) + map(c.pages, (x) => L(`${x.name} in ${c.name}`, subUrl(c, x), x.lead)))}${L('All service areas', '/service-areas/', 'Every city we travel to.')}
+${posts.length ? `## Guides\n\n${map(posts, (p) => L(p.title, postUrl(p), p.desc))}\n` : ''}## Optional\n\n${L('Full text', '/llms-full.txt', 'Everything above with complete prices, checklists and answers.')}${L('About', '/about/', 'Who runs the company and how it works.')}`);
+const qa = (i) => map(i, ([q, a]) => `**${q}** ${a}\n\n`);
+const cell = (v) => (v === '+' ? 'Add-on' : v ? 'Yes' : 'No');
+await put('llms-full.txt', `${intro}## Prices by home size\n\nUp to two bathrooms. Each extra bathroom adds $${RATES.standard.bath} (standard, turnover, event) or $${RATES.deep.bath} (deep, move).\n\n| Home size | Standard | Deep | Move | Turnover | Event |\n|---|---|---|---|---|---|\n${map(SIZES, (z, i) => `| ${z.label} | ${['standard', 'deep', 'move', 'turnover', 'event'].map((k) => (RATES[k].base[i] ? `$${RATES[k].base[i]}` : 'Custom quote')).join(' | ')} |\n`)}
+## Plan prices per visit, standard cleaning\n\n| Home size | ${planRows.map((f) => f.label).join(' | ')} |\n|---|---|---|---|\n${map(SIZES.slice(0, 7), (z) => `| ${z.label} | ${planRows.map((f) => `$${quote({ service: 'standard', size: z.id, frequency: f.id }).recurring}`).join(' | ')} |\n`)}
+## Add-ons\n\n${map(ADDONS, (a) => `- ${a.label}, $${a.price}: ${a.note}\n`)}
+## What each clean covers\n\n| Task | Standard | Deep | Move |\n|---|---|---|---|\n${map(CHECKLIST, ([room, rows]) => map(rows, (r) => `| ${room}: ${r[0]} | ${r.slice(1).map(cell).join(' | ')} |\n`))}
+## Services\n\n${map(SERVICES, (s) => `### ${s.name}\n${BIZ.site}${url(s)}\n\n${s.lead} ${s.line}\n\nGood for: ${s.good.join('; ')}.\n\n${qa(s.faqs)}`)}## Cities\n\n${map(CITIES, (c) => `### House cleaning in ${c.name}, TX\n${BIZ.site}${cityUrl(c)}\n\n${c.line} ${c.body.join(' ')}\n\n${qa([c.faq])}${map(c.pages, (x) => `#### ${x.name} in ${c.name}\n${BIZ.site}${subUrl(c, x)}\n\n${x.lead} ${x.body.join(' ')}\n\n${qa([x.faq])}`)}`)}## Questions\n\n${map(FAQS, ([t, i]) => `### ${t}\n\n${qa(i)}`)}${map(posts, (p) => `## ${p.title}\n${BIZ.site}${postUrl(p)}\n\n${map(p.blocks, ([t, v]) => (t === 'h' ? `### ${v}\n\n` : t === 'ul' ? `${v.map((x) => `- ${x}`).join('\n')}\n\n` : `${v}\n\n`))}`)}`);
 await put('_headers', `/*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Content-Security-Policy: default-src 'self'; script-src 'self' https://challenges.cloudflare.com${BIZ.ga4 ? ' https://www.googletagmanager.com' : ''}; frame-src https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'${BIZ.ga4 ? ' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com' : ''}; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+/llms*.txt
+  Content-Type: text/plain; charset=utf-8
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
 https://:project.:subdomain.workers.dev/*

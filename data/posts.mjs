@@ -1,5 +1,7 @@
 // Blog posts. A post appears on the first build on or after its date.
 // Blocks: ['h', heading], ['p', text], ['ul', [items]].
+import { quote } from '../src/pricing.mjs';
+const P = (frequency) => { const q = quote({ service: 'standard', size: 's3', frequency }); return q.recurring || q.price; };
 export const POSTS = [
   { date: '2027-01-05', slug: 'lewisville-move-out-cleaning-checklist', city: 'lewisville', page: 'move-out-cleaning', title: 'Lewisville Move-Out Cleaning Checklist: Getting Your Deposit Back',
     desc: 'A room-by-room move-out checklist for Lewisville renters, what Texas law says about deposits, and what to photograph before you hand over the keys.',
@@ -43,5 +45,46 @@ export const POSTS = [
       ['h', 'Dust'], ['p', 'Change the air filter more often than the package says if you are near an unpaved drive or a mowed field, and check it monthly. Dust with a damp microfiber cloth. A dry duster mostly moves it around.'],
       ['h', 'Hard floors'], ['p', 'Grit is what scratches wood, so vacuum or dust mop before you ever wet mop. Use a barely damp mop on wood, and only a cleaner the floor maker allows.'],
       ['h', 'What to hand over'], ['p', 'Keep the daily ten minutes by the back door. Hand off the bathrooms, the baseboards and the floors. That split is the one most busy households can actually keep up.'],
+    ] },
+  { date: '2027-01-19', slug: 'the-colony-apartment-move-out-cleaning', city: 'the-colony', page: 'move-out-cleaning', title: 'Apartment Move-Out Cleaning in The Colony: What Managers Commonly Check',
+    desc: 'The spots apartment managers usually look at on a move-out walk, what counts as wear and tear, and a two-evening cleaning plan.',
+    blocks: [
+      ['p', 'A move-out walk is usually quick. The person doing it has a list, a phone camera and other units to see. They look where dirt shows, so that is where your effort should go.'],
+      ['h', 'What usually gets checked'], ['ul', ['Oven interior and the drawer below it.', 'Fridge shelves, drawers and door seal.', 'Shower glass, tub and drain.', 'Inside cabinets and closets, for anything left behind.', 'Floors in the corners and along the baseboards.', 'Patio or balcony, including the door track.', 'Walls, for holes, stickers and scuffs.']],
+      ['h', 'Dirt, damage and wear'], ['p', 'Faded paint and light carpet wear are generally normal use. Grease, pet stains and holes from a wall mount generally are not. If you are unsure about something, photograph it and ask the office before you try to fix it. A bad paint patch can cost more than the hole.'],
+      ['h', 'A two-evening plan'], ['p', 'First evening: empty the fridge, spray the oven and clean the kitchen from cabinets to counters. Second evening, once the furniture is out: bathrooms, closets, blinds, then floors from the back room to the front door.'],
+      ['h', 'Before you hand over the keys'], ['ul', ['Take photos of every room with the lights on.', 'Get a receipt or email for the keys, fobs and garage remotes.', 'Give your forwarding address in writing.']],
+      ['p', 'If the truck and the lease end on the same day, book the cleaning for that afternoon and keep one key back until it is done.'],
+    ] },
+  { date: '2027-01-21', slug: 'coppell-move-in-cleaning-before-boxes', city: 'coppell', page: 'move-in-cleaning', title: 'Move-In Cleaning in Coppell: Do It Before the Boxes Arrive',
+    desc: 'What to clean in a new home before the movers come, in what order, and how to fit it between closing and moving day.',
+    blocks: [
+      ['p', 'There is one day when every shelf is empty and every floor is clear. It is the day before the movers come. Use it.'],
+      ['h', 'Clean these first'], ['ul', ['Kitchen cabinets, drawers and pantry shelves. You will fill them within hours.', 'Fridge, including the drip tray area and door seals.', 'Bathrooms, top to bottom.', 'Closet shelves and rods.', 'Bedroom floors, so beds can go down once and stay.']],
+      ['h', 'Do these while the house is empty'], ['p', 'Change the air filter, run the dishwasher empty on hot, and wipe the inside of the washer. Look under each sink for old leaks. Test every smoke and carbon monoxide alarm. None of it takes long, and all of it is harder with boxes in the way.'],
+      ['h', 'Fitting it in'], ['p', 'If you get the keys a day or more before the truck, clean on the day in between. If it all happens at once, ask for a morning clean and schedule the movers for early afternoon. Have them start with the garage if we are still finishing upstairs.'],
+      ['h', 'If the house is brand new'], ['p', 'New homes have a different problem: fine construction dust. It settles again after the first clean, so plan to dust and change the air filter a second time about two weeks in.'],
+      ['h', 'What can wait'], ['p', 'Windows, light fixtures and the garage. Nobody has ever been unable to sleep because of a dusty garage.'],
+    ] },
+  { date: '2027-01-26', slug: 'weekly-biweekly-monthly-cleaning-lewisville', city: 'lewisville', page: 'recurring-cleaning', title: 'Weekly, Biweekly or Monthly? Choosing a Cleaning Schedule in Lewisville',
+    desc: 'How to choose between weekly, two-week and four-week house cleaning, with prices for a typical home and signs you picked the wrong one.',
+    blocks: [
+      ['p', 'The right schedule depends less on the size of your house than on who lives in it.'],
+      ['h', 'Weekly'], ['p', 'Best with small kids, more than one pet, or people working from home all day. The house never gets far from clean, so you mostly stop thinking about it.'],
+      ['h', 'Every two weeks'], ['p', 'Where most homes should start. Bathrooms and floors are handled before they bother you. You do dishes, counters and a quick vacuum in between.'],
+      ['h', 'Every four weeks'], ['p', 'Works for one or two tidy adults who keep up on their own and want the bigger jobs done. If the bathrooms bother you by week three, move up.'],
+      ['h', 'What it costs'], ['p', `For a home between 1,500 and 1,999 square feet with two bathrooms, our plan prices are $${P('weekly')} a visit weekly, $${P('biweekly')} every two weeks and $${P('monthly')} every four weeks. The first visit is $${P('once')}. Weekly costs the least per visit and the most per month, so do not buy more than you need.`],
+      ['h', 'How to tell you chose wrong'], ['ul', ['You clean before the cleaners come. Go more often.', 'You cannot tell they were there. Go less often, or swap in add-ons.', 'One room is always the problem. Keep the schedule and ask for more time in that room.']],
+      ['p', 'Try one for two months, then adjust. A text is all it takes.'],
+    ] },
+  { date: '2027-01-28', slug: 'maid-service-or-independent-cleaner-flower-mound', city: 'flower-mound', title: 'Maid Service or Independent Cleaner? How Flower Mound Families Can Compare',
+    desc: 'The real differences between a cleaning company and an independent cleaner, and the questions to ask either one before you hand over a key.',
+    blocks: [
+      ['p', 'We are a cleaning company, so weigh this accordingly. A great independent cleaner can be the right answer. What matters is asking both the same questions.'],
+      ['h', 'Where an independent cleaner can win'], ['ul', ['The same person every time.', 'Often a lower price.', 'Flexible about odd jobs.']],
+      ['h', 'Where a company can win'], ['ul', ['Someone to call if a visit is missed or something goes wrong.', 'Online booking, set prices and written terms.', 'Two people, so less time in your house.']],
+      ['h', 'Ask both of them'], ['ul', ['Do you carry liability insurance, and can you send me the certificate?', 'Who will be in my home, and how do you check them?', 'What exactly is included, in writing?', 'What happens if you break something, or miss something?', 'Who brings the products, and what do you use on natural stone?', 'How do I cancel?']],
+      ['h', 'If you pay someone directly'], ['p', 'Paying a person who works in your home can make you a household employer for tax purposes, depending on how much you pay and how much control you have over the work. IRS Publication 926 explains the rules. Ask a tax professional if you are unsure.'],
+      ['h', 'Red flags with either'], ['p', 'A price that changes at the door, no written list of what is included, or irritation at being asked about insurance. Ask us too. If you do not like our answer, keep looking.'],
     ] },
 ];

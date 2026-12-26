@@ -106,3 +106,9 @@ test('days off and the spreadsheet', async () => {
   await call('DELETE', '/api/admin/blocks', { date: day() }, { Cookie });
   assert.equal((await call('GET', '/api/availability?service=standard&size=s3')).d.days.find((d) => d.date === day()).open.length, 2);
 });
+test('a due blog post publishes itself and is announced once', async () => {
+  const at = Date.parse('2027-01-19T13:00:00Z'); env.DEPLOY_HOOK = 'https://hook.test/x'; env.ASSETS = { fetch: async () => new Response('<loc>https://ecleanintx.com/a/</loc>') };
+  await worker.scheduled({ cron: '0 13 * * *', scheduledTime: at }, env); assert.equal(sent.length, 1); assert.equal(sent[0].url, 'https://hook.test/x');
+  await worker.scheduled({ cron: '0 14 * * *', scheduledTime: at }, env); assert.deepEqual(JSON.parse(sent[1].body).urlList, ['https://ecleanintx.com/a/']);
+  await worker.scheduled({ cron: '0 13 * * *', scheduledTime: at + 864e5 }, env); assert.equal(sent.length, 2);
+});
