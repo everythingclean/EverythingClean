@@ -19,7 +19,7 @@
   "keep_vars": true,
   // Cloudflare looks after the DNS record and certificate.
   // www is sent to this address by a redirect rule, so Google sees one web address only.
-  "routes": [{ "pattern": "ecleanintx.com", "custom_domain": true }],
+  "routes": [{ "pattern": "ecleanintx.com", "custom_domain": true }, { "pattern": "www.ecleanintx.com", "custom_domain": true }],
   // 7 and 8 AM Central in winter. They only act on days when a blog post is due.
   "triggers": { "crons": ["0 13 * * *", "0 14 * * *"] },
   "observability": { "enabled": true, "traces": { "enabled": true } }
